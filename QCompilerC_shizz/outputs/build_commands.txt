@@ -1,0 +1,4 @@
+as -o qsort.o qsort.s
+ld -o qsort qsort.o
+as -o qsort_opt.o qsort_opt.s
+ld -o qsort_opt qsort_opt.o

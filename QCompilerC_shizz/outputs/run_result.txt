@@ -1,0 +1,20 @@
+Environment:
+  OS/arch: Linux aarch64 Ubuntu
+  gcc: 11.4.0
+  GNU as/ld: binutils 2.38, target aarch64-linux-gnu
+
+Build commands:
+  as -o outputs/qsort.o outputs/qsort.s
+  ld -o outputs/qsort outputs/qsort.o
+  as -o outputs/qsort_opt.o outputs/qsort_opt.s
+  ld -o outputs/qsort_opt outputs/qsort_opt.o
+
+Run results:
+  ./outputs/qsort      -> exit code 0
+  ./outputs/qsort_opt  -> exit code 0
+
+Verification method:
+  The original QL qsort material has no input/output statement. The ARM64 _start
+  harness initializes global a[10] to 9,3,7,1,8,2,6,5,4,0 before executing the
+  source-level qsort(a[], 0, 9,) call, then checks a[10] against 0..9.
+  Exit code 0 means sorted correctly; exit code 1 means verification failed.

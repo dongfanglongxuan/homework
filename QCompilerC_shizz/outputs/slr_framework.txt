@@ -1,0 +1,34 @@
+QCompiler C-route SLR(1) framework notes
+
+Route:
+  QL tokens -> SLR-style syntax driver with semantic actions -> QTAC + symbol table.
+  No QAST file is emitted in this route.
+
+Grammar trimming / conflict rules used:
+  1. Function declarations are not nested.
+  2. The dangling-else conflict is resolved by binding else to the nearest unmatched if.
+  3. Expression grammar is handled by the usual SLR precedence declarations:
+       lowest:  = +=
+                ||
+                &&
+                == !=
+                < <= > >=
+                + -
+       highest: * / unary- ! array-call-postfix
+  4. Empty array brackets in calls, e.g. arr[], are treated as array-to-pointer decay.
+
+Representative semantic actions:
+  reduce D -> T d [ k ] ;            add global/local array symbol and global QTAC i(8*k) d
+  reduce D -> H B                   open function scope, bind params X0-X7, emit LABEL d
+  reduce S -> E ;                   emit expression side effects
+  reduce S -> return E ;            emit RETURN place(E)
+  reduce S -> if ( C ) S else S     emit IF/GOTO/LABEL control-flow QTAC
+  reduce S -> while ( C ) S         emit loop LABEL/IF/GOTO QTAC
+  reduce E -> V = E                 emit q = a or M[q] = a
+  reduce E -> E aop E               emit t = q aop a
+  reduce E -> d ( R )               emit PAR* followed by t = CALL d, k
+  reduce E -> V [ E ]               emit t_addr = base + index; t = M[t_addr]
+
+The implementation uses a deterministic table-equivalent precedence driver for
+expressions and direct syntax-directed actions for statements/declarations. This
+matches the C-route requirement of skipping QAST and generating QTAC directly.
