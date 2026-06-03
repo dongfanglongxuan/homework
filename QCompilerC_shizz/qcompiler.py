@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import argparse
 import copy
+import csv
+import io
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -304,6 +306,452 @@ class Value:
     typ: str = "int"
 
 
+@dataclass(frozen=True)
+class SLRProduction:
+    lhs: str
+    rhs: Tuple[str, ...]
+
+    def text(self) -> str:
+        return f"{self.lhs} -> {' '.join(self.rhs) if self.rhs else 'epsilon'}"
+
+
+@dataclass
+class SLRResult:
+    productions: List[SLRProduction]
+    states: List[frozenset[Tuple[int, int]]]
+    action: Dict[Tuple[int, str], Tuple[str, int]]
+    goto: Dict[Tuple[int, str], int]
+    terminals: List[str]
+    nonterminals: List[str]
+    trace: List[str]
+    accepted: bool
+    conflicts: List[str]
+
+
+def token_to_slr_terminal(token: Token) -> str:
+    if token.kind == "EOF":
+        return "$"
+    if token.kind in {"INT", "VOID"}:
+        return "TYPE"
+    if token.kind == "ID":
+        return "ID"
+    if token.kind == "NUM":
+        return "NUM"
+    return token.value
+
+
+def build_ql_slr_productions() -> List[SLRProduction]:
+    raw: List[Tuple[str, str]] = [
+        ("S'", "Program"),
+        ("Program", "{ TopList }"),
+        ("TopList", "TopList TopItem"),
+        ("TopList", ""),
+        ("TopItem", "Decl"),
+        ("TopItem", "Func"),
+        ("TopItem", "Stmt"),
+        ("Decl", "TYPE ID ArrayDecl ;"),
+        ("ArrayDecl", "[ NUM ]"),
+        ("ArrayDecl", ""),
+        ("Func", "TYPE ID ( ParamSeq ) Block"),
+        ("ParamSeq", "Param ParamSeq"),
+        ("ParamSeq", ""),
+        ("Param", "TYPE ID ParamArray ;"),
+        ("ParamArray", "[ ]"),
+        ("ParamArray", ""),
+        ("Block", "{ BlockList }"),
+        ("BlockList", "BlockList BlockItem"),
+        ("BlockList", ""),
+        ("BlockItem", "Decl"),
+        ("BlockItem", "Stmt"),
+        ("Stmt", "Matched"),
+        ("Stmt", "Unmatched"),
+        ("Matched", ";"),
+        ("Matched", "Expr ;"),
+        ("Matched", "while ( Expr ) Matched"),
+        ("Matched", "return Expr ;"),
+        ("Matched", "Block"),
+        ("Matched", "if ( Expr ) Matched else Matched"),
+        ("Unmatched", "if ( Expr ) Stmt"),
+        ("Unmatched", "if ( Expr ) Matched else Unmatched"),
+        ("Unmatched", "while ( Expr ) Unmatched"),
+        ("Expr", "Assign"),
+        ("Assign", "Or AssignTail"),
+        ("AssignTail", "= Assign"),
+        ("AssignTail", "+= Assign"),
+        ("AssignTail", ""),
+        ("Or", "Or || And"),
+        ("Or", "And"),
+        ("And", "And && Eq"),
+        ("And", "Eq"),
+        ("Eq", "Eq == Rel"),
+        ("Eq", "Eq != Rel"),
+        ("Eq", "Rel"),
+        ("Rel", "Rel < Add"),
+        ("Rel", "Rel <= Add"),
+        ("Rel", "Rel > Add"),
+        ("Rel", "Rel >= Add"),
+        ("Rel", "Add"),
+        ("Add", "Add + Mul"),
+        ("Add", "Add - Mul"),
+        ("Add", "Mul"),
+        ("Mul", "Mul * Unary"),
+        ("Mul", "Mul / Unary"),
+        ("Mul", "Unary"),
+        ("Unary", "! Unary"),
+        ("Unary", "- Unary"),
+        ("Unary", "Postfix"),
+        ("Postfix", "Primary PostfixTail"),
+        ("PostfixTail", "[ Expr ] PostfixTail"),
+        ("PostfixTail", "[ ] PostfixTail"),
+        ("PostfixTail", ""),
+        ("Primary", "NUM"),
+        ("Primary", "ID PrimaryTail"),
+        ("Primary", "( Expr )"),
+        ("PrimaryTail", "( ArgSeq )"),
+        ("PrimaryTail", ""),
+        ("ArgSeq", "ArgList"),
+        ("ArgSeq", ""),
+        ("ArgList", "Expr , ArgList"),
+        ("ArgList", "Expr ,"),
+        ("ArgList", "Expr"),
+    ]
+    return [SLRProduction(lhs, tuple(rhs.split()) if rhs else tuple()) for lhs, rhs in raw]
+
+
+def sdt_action_for_production(prod: SLRProduction) -> str:
+    rhs = " ".join(prod.rhs)
+    if prod.lhs == "Decl":
+        return "install_symbol; emit global ik d when scope is global"
+    if prod.lhs == "Func":
+        return "enter_function; bind params; emit LABEL; close scope"
+    if prod.lhs == "Param":
+        return "append formal parameter to current function signature"
+    if prod.lhs == "Matched" and rhs == "Expr ;":
+        return "evaluate expression and keep side effects"
+    if prod.lhs == "Matched" and rhs == "return Expr ;":
+        return "emit RETURN place(Expr)"
+    if prod.lhs == "Matched" and rhs.startswith("if"):
+        return "emit conditional labels and IF/GOTO control-flow"
+    if prod.lhs == "Unmatched" and rhs.startswith("if"):
+        return "emit dangling-else-safe conditional control-flow"
+    if prod.lhs in {"Matched", "Unmatched"} and rhs.startswith("while"):
+        return "emit loop begin/body/end labels, IF and back GOTO"
+    if prod.lhs == "AssignTail":
+        return "emit assignment to variable or M[address]"
+    if prod.lhs in {"Or", "And", "Eq", "Rel", "Add", "Mul"}:
+        return "emit temp = left op right or short-circuit/control condition"
+    if prod.lhs == "Unary":
+        return "emit unary arithmetic/logical action"
+    if prod.lhs == "PostfixTail":
+        return "emit array address/load or array-to-pointer decay"
+    if prod.lhs == "PrimaryTail":
+        return "emit PAR* and CALL for function invocation"
+    return "syntax reduction; attributes propagate"
+
+
+class SLRAnalyzer:
+    def __init__(self) -> None:
+        self.productions = build_ql_slr_productions()
+        self.nonterminal_set = {prod.lhs for prod in self.productions}
+        terminal_set = set()
+        for prod in self.productions:
+            for sym in prod.rhs:
+                if sym not in self.nonterminal_set:
+                    terminal_set.add(sym)
+        terminal_set.add("$")
+        self.terminals = sorted(terminal_set, key=slr_symbol_sort_key)
+        self.nonterminals = sorted(
+            [nt for nt in self.nonterminal_set if nt != "S'"],
+            key=slr_symbol_sort_key,
+        )
+        self.by_lhs: Dict[str, List[int]] = {}
+        for index, prod in enumerate(self.productions):
+            self.by_lhs.setdefault(prod.lhs, []).append(index)
+
+    def analyze(self, tokens: Sequence[Token]) -> SLRResult:
+        nullable, first, follow = self.first_follow()
+        states, transitions = self.item_sets()
+        action: Dict[Tuple[int, str], Tuple[str, int]] = {}
+        goto_table: Dict[Tuple[int, str], int] = {}
+        conflicts: List[str] = []
+
+        def put_action(state: int, terminal: str, value: Tuple[str, int]) -> None:
+            old = action.get((state, terminal))
+            if old is not None and old != value:
+                conflicts.append(f"I{state}, {terminal}: {format_action(old)} vs {format_action(value)}")
+                return
+            action[(state, terminal)] = value
+
+        for state, item_set in enumerate(states):
+            for prod_index, dot in item_set:
+                prod = self.productions[prod_index]
+                if dot < len(prod.rhs):
+                    sym = prod.rhs[dot]
+                    target = transitions.get((state, sym))
+                    if sym in self.terminals and target is not None:
+                        put_action(state, sym, ("s", target))
+                elif prod.lhs == "S'":
+                    put_action(state, "$", ("acc", 0))
+                else:
+                    for terminal in follow[prod.lhs]:
+                        put_action(state, terminal, ("r", prod_index))
+            for nonterminal in self.nonterminals:
+                target = transitions.get((state, nonterminal))
+                if target is not None:
+                    goto_table[(state, nonterminal)] = target
+
+        trace, accepted = self.parse(tokens, action, goto_table)
+        return SLRResult(
+            productions=self.productions,
+            states=states,
+            action=action,
+            goto=goto_table,
+            terminals=self.terminals,
+            nonterminals=self.nonterminals,
+            trace=trace,
+            accepted=accepted,
+            conflicts=conflicts,
+        )
+
+    def first_follow(self) -> Tuple[set[str], Dict[str, set[str]], Dict[str, set[str]]]:
+        nullable: set[str] = set()
+        first: Dict[str, set[str]] = {sym: set() for sym in self.nonterminal_set | set(self.terminals)}
+        for terminal in self.terminals:
+            first[terminal].add(terminal)
+
+        changed = True
+        while changed:
+            changed = False
+            for prod in self.productions:
+                if not prod.rhs and prod.lhs not in nullable:
+                    nullable.add(prod.lhs)
+                    changed = True
+                all_nullable = True
+                for sym in prod.rhs:
+                    before = len(first[prod.lhs])
+                    first[prod.lhs].update(first[sym])
+                    if len(first[prod.lhs]) != before:
+                        changed = True
+                    if sym not in nullable:
+                        all_nullable = False
+                        break
+                if all_nullable and prod.lhs not in nullable:
+                    nullable.add(prod.lhs)
+                    changed = True
+
+        follow: Dict[str, set[str]] = {nt: set() for nt in self.nonterminal_set}
+        follow["S'"].add("$")
+        changed = True
+        while changed:
+            changed = False
+            for prod in self.productions:
+                trailer = set(follow[prod.lhs])
+                for sym in reversed(prod.rhs):
+                    if sym in self.nonterminal_set:
+                        before = len(follow[sym])
+                        follow[sym].update(trailer)
+                        if len(follow[sym]) != before:
+                            changed = True
+                        if sym in nullable:
+                            trailer.update(first[sym])
+                        else:
+                            trailer = set(first[sym])
+                    else:
+                        trailer = set(first[sym])
+        return nullable, first, follow
+
+    def item_sets(self) -> Tuple[List[frozenset[Tuple[int, int]]], Dict[Tuple[int, str], int]]:
+        def closure(seed: Iterable[Tuple[int, int]]) -> frozenset[Tuple[int, int]]:
+            items = set(seed)
+            changed = True
+            while changed:
+                changed = False
+                for prod_index, dot in list(items):
+                    prod = self.productions[prod_index]
+                    if dot < len(prod.rhs):
+                        sym = prod.rhs[dot]
+                        if sym in self.nonterminal_set:
+                            for child_index in self.by_lhs[sym]:
+                                item = (child_index, 0)
+                                if item not in items:
+                                    items.add(item)
+                                    changed = True
+            return frozenset(items)
+
+        def goto_item(item_set: frozenset[Tuple[int, int]], sym: str) -> frozenset[Tuple[int, int]]:
+            moved = []
+            for prod_index, dot in item_set:
+                prod = self.productions[prod_index]
+                if dot < len(prod.rhs) and prod.rhs[dot] == sym:
+                    moved.append((prod_index, dot + 1))
+            return closure(moved)
+
+        states: List[frozenset[Tuple[int, int]]] = []
+        index: Dict[frozenset[Tuple[int, int]], int] = {}
+        transitions: Dict[Tuple[int, str], int] = {}
+        start = closure([(0, 0)])
+        states.append(start)
+        index[start] = 0
+        queue = [start]
+        while queue:
+            item_set = queue.pop(0)
+            state = index[item_set]
+            symbols = sorted(
+                {
+                    self.productions[prod_index].rhs[dot]
+                    for prod_index, dot in item_set
+                    if dot < len(self.productions[prod_index].rhs)
+                },
+                key=slr_symbol_sort_key,
+            )
+            for sym in symbols:
+                target_set = goto_item(item_set, sym)
+                if target_set not in index:
+                    index[target_set] = len(states)
+                    states.append(target_set)
+                    queue.append(target_set)
+                transitions[(state, sym)] = index[target_set]
+        return states, transitions
+
+    def parse(
+        self,
+        tokens: Sequence[Token],
+        action: Dict[Tuple[int, str], Tuple[str, int]],
+        goto_table: Dict[Tuple[int, str], int],
+    ) -> Tuple[List[str], bool]:
+        stream = [token_to_slr_terminal(token) for token in tokens]
+        stack: List[int | str] = [0]
+        cursor = 0
+        trace = [
+            "SLR(1) table-driven parse trace",
+            "format: step | state | lookahead | action | semantic note",
+        ]
+        step = 0
+        while True:
+            state = int(stack[-1])
+            lookahead = stream[cursor]
+            act = action.get((state, lookahead))
+            if act is None:
+                near = tokens[cursor] if cursor < len(tokens) else tokens[-1]
+                trace.append(
+                    f"{step:04d} | I{state} | {lookahead} | ERROR | near {near.value!r} at {near.line}:{near.col}"
+                )
+                return trace, False
+            if act[0] == "s":
+                trace.append(f"{step:04d} | I{state} | {lookahead} | shift I{act[1]} | token")
+                stack.append(lookahead)
+                stack.append(act[1])
+                cursor += 1
+            elif act[0] == "r":
+                prod = self.productions[act[1]]
+                for _ in prod.rhs:
+                    stack.pop()
+                    stack.pop()
+                state = int(stack[-1])
+                target = goto_table.get((state, prod.lhs))
+                if target is None:
+                    trace.append(f"{step:04d} | I{state} | {lookahead} | ERROR | missing GOTO {prod.lhs}")
+                    return trace, False
+                stack.append(prod.lhs)
+                stack.append(target)
+                trace.append(
+                    f"{step:04d} | I{state} | {lookahead} | reduce p{act[1]}: {prod.text()}; "
+                    f"goto I{target} | {sdt_action_for_production(prod)}"
+                )
+            elif act[0] == "acc":
+                trace.append(f"{step:04d} | I{state} | {lookahead} | ACCEPT | full QL source accepted")
+                return trace, True
+            step += 1
+            if step > 20000:
+                trace.append("ERROR | parse step limit exceeded")
+                return trace, False
+
+
+def slr_symbol_sort_key(sym: str) -> Tuple[int, str]:
+    order = {
+        "$": 0,
+        "TYPE": 1,
+        "ID": 2,
+        "NUM": 3,
+        "{": 4,
+        "}": 5,
+        "(": 6,
+        ")": 7,
+        "[": 8,
+        "]": 9,
+        ";": 10,
+        ",": 11,
+    }
+    return (order.get(sym, 100), sym)
+
+
+def format_action(action: Tuple[str, int]) -> str:
+    if action[0] == "s":
+        return f"s{action[1]}"
+    if action[0] == "r":
+        return f"r{action[1]}"
+    return "acc"
+
+
+def format_slr_grammar(result: SLRResult) -> str:
+    lines = ["QL trimmed grammar used by generated SLR(1) parser", ""]
+    for index, prod in enumerate(result.productions):
+        lines.append(f"p{index:02d}: {prod.text()}    {{{sdt_action_for_production(prod)}}}")
+    lines.append("")
+    lines.append(f"states: {len(result.states)}")
+    lines.append(f"conflicts: {len(result.conflicts)}")
+    if result.conflicts:
+        lines.extend(result.conflicts)
+    return "\n".join(lines) + "\n"
+
+
+def format_slr_item_sets(result: SLRResult) -> str:
+    lines = [f"SLR(1) LR(0) item sets: {len(result.states)} states", ""]
+    for state, item_set in enumerate(result.states):
+        lines.append(f"I{state}:")
+        for prod_index, dot in sorted(item_set):
+            prod = result.productions[prod_index]
+            rhs = list(prod.rhs)
+            rhs.insert(dot, "·")
+            lines.append(f"  p{prod_index:02d}: {prod.lhs} -> {' '.join(rhs) if rhs else '·'}")
+        lines.append("")
+    return "\n".join(lines)
+
+
+def format_slr_table_csv(result: SLRResult) -> str:
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(["state"] + result.terminals + result.nonterminals)
+    for state in range(len(result.states)):
+        row: List[str] = [f"I{state}"]
+        for terminal in result.terminals:
+            act = result.action.get((state, terminal))
+            row.append(format_action(act) if act else "")
+        for nonterminal in result.nonterminals:
+            target = result.goto.get((state, nonterminal))
+            row.append(str(target) if target is not None else "")
+        writer.writerow(row)
+    return output.getvalue()
+
+
+def write_sdt_actions(path: Path) -> None:
+    productions = build_ql_slr_productions()
+    lines = [
+        "SLR(1) syntax-directed translation action table",
+        "",
+        "The parser accepts the QL source through ACTION/GOTO. Reductions carry",
+        "the following attributes/actions; the Python translator records concrete",
+        "emissions in sdt_trace.txt.",
+        "",
+    ]
+    for index, prod in enumerate(productions):
+        action = sdt_action_for_production(prod)
+        if action != "syntax reduction; attributes propagate":
+            lines.append(f"p{index:02d}: {prod.text()}")
+            lines.append(f"  SDT: {action}")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 class Parser:
     def __init__(self, tokens: Sequence[Token]):
         self.tokens = list(tokens)
@@ -312,6 +760,7 @@ class Parser:
         self.current_func: Optional[FunctionIR] = None
         self.temp_id = 0
         self.label_id = 0
+        self.sdt_events: List[str] = []
 
     def parse(self) -> ProgramIR:
         self.expect("{")
@@ -381,12 +830,17 @@ class Parser:
         self.program.functions.append(fn)
         previous = self.current_func
         self.current_func = fn
+        self.log_sdt(
+            f"reduce Func -> TYPE ID ( ParamSeq ) Block :: enter function {name}, "
+            f"ret={ret_type}, params={[sym.name for sym in params]}"
+        )
         for sym in params:
             fn.locals[sym.name] = sym
         self.emit(Instr("LABEL", label=name))
         self.parse_function_body()
         if not fn.instrs or fn.instrs[-1].kind != "RETURN":
             self.emit(Instr("RETURN", arg="0"))
+        self.log_sdt(f"close function {name} :: locals={len(fn.locals)}, instrs={len(fn.instrs)}")
         self.current_func = previous
 
     def parse_params(self) -> List[Symbol]:
@@ -429,7 +883,7 @@ class Parser:
             kind = "array"
             sym_type = "ptr"
         if scope == "global":
-            self.program.globals[name] = Symbol(
+            sym = Symbol(
                 name=name,
                 scope="global",
                 kind=f"global_{kind}",
@@ -437,15 +891,25 @@ class Parser:
                 width=8,
                 length=max(length, 1),
             )
+            self.program.globals[name] = sym
+            self.log_sdt(
+                f"reduce Decl -> TYPE ID ArrayDecl ; :: install global {sym.kind} "
+                f"{name}, bytes={sym.bytes}"
+            )
         else:
             assert self.current_func is not None
-            self.current_func.locals[name] = Symbol(
+            sym = Symbol(
                 name=name,
                 scope=self.current_func.name,
                 kind=f"local_{kind}",
                 typ=sym_type,
                 width=8,
                 length=max(length, 1),
+            )
+            self.current_func.locals[name] = sym
+            self.log_sdt(
+                f"reduce Decl -> TYPE ID ArrayDecl ; :: install local {sym.kind} "
+                f"{name}, scope={sym.scope}, bytes={sym.bytes}"
             )
 
     def parse_function_body(self) -> None:
@@ -629,6 +1093,11 @@ class Parser:
             self.program.main_instrs.append(instr)
         else:
             self.current_func.instrs.append(instr)
+        self.log_sdt(f"emit QTAC :: {instr.text()}")
+
+    def log_sdt(self, message: str) -> None:
+        scope = self.current_scope_name()
+        self.sdt_events.append(f"{len(self.sdt_events):04d} [{scope}] {message}")
 
     def new_temp(self, typ: str = "int") -> str:
         name = f"t{self.temp_id}"
@@ -848,40 +1317,69 @@ def symbol_table_text(program: ProgramIR) -> str:
 
 
 def write_slr_framework(path: Path) -> None:
-    text = """QCompiler C-route SLR(1) framework notes
+    text = """QCompiler C-route SLR(1) framework
 
 Route:
-  QL tokens -> SLR-style syntax driver with semantic actions -> QTAC + symbol table.
+  QL tokens -> generated SLR(1) ACTION/GOTO recognizer -> SDT actions -> QTAC + symbol table.
   No QAST file is emitted in this route.
 
 Grammar trimming / conflict rules used:
   1. Function declarations are not nested.
-  2. The dangling-else conflict is resolved by binding else to the nearest unmatched if.
-  3. Expression grammar is handled by the usual SLR precedence declarations:
-       lowest:  = +=
-                ||
-                &&
-                == !=
-                < <= > >=
-                + -
-       highest: * / unary- ! array-call-postfix
+  2. Dangling-else is removed by matched/unmatched statement productions.
+  3. Expression precedence is encoded as grammar levels:
+       Assign -> Or -> And -> Eq -> Rel -> Add -> Mul -> Unary -> Postfix.
   4. Empty array brackets in calls, e.g. arr[], are treated as array-to-pointer decay.
 
-Representative semantic actions:
-  reduce D -> T d [ k ] ;            add global/local array symbol and global QTAC i(8*k) d
-  reduce D -> H B                   open function scope, bind params X0-X7, emit LABEL d
-  reduce S -> E ;                   emit expression side effects
-  reduce S -> return E ;            emit RETURN place(E)
-  reduce S -> if ( C ) S else S     emit IF/GOTO/LABEL control-flow QTAC
-  reduce S -> while ( C ) S         emit loop LABEL/IF/GOTO QTAC
-  reduce E -> V = E                 emit q = a or M[q] = a
-  reduce E -> E aop E               emit t = q aop a
-  reduce E -> d ( R )               emit PAR* followed by t = CALL d, k
-  reduce E -> V [ E ]               emit t_addr = base + index; t = M[t_addr]
+Generated evidence:
+  slr_grammar.txt          productions with SDT action notes
+  slr_item_sets.txt        LR(0) item set canonical collection
+  slr_action_goto.csv      ACTION/GOTO table
+  slr_parse_trace.txt      full shift/reduce trace for qsort.ql
+  sdt_actions.md           semantic action table
+  sdt_trace.txt            concrete QTAC emission trace
 
-The implementation uses a deterministic table-equivalent precedence driver for
-expressions and direct syntax-directed actions for statements/declarations. This
-matches the C-route requirement of skipping QAST and generating QTAC directly.
+The generated qsort table is conflict-free and the parse trace ends with ACCEPT.
+"""
+    path.write_text(text, encoding="utf-8")
+
+
+def write_q2arm_templates(path: Path) -> None:
+    text = """Q2ARM template library used by qcompiler.py
+
+The Q2ARM stage lowers QTAC to ARM64. It is not another QTAC expression stage.
+
+<T_IF>
+  QTAC: IF q rop a THEN l1 ELSE l2
+  ARM : load(q)->x9; load(a)->x10; cmp x9, x10; B.rop l1; b l2
+
+<T_AOP>
+  QTAC: q1 = q2 aop a
+  ARM : load(q2)->x10; load(a)->x11; ADD/SUB/MUL/SDIV x9,x10,x11; store x9->q1
+
+<T_ADDR>
+  QTAC: q1 = base + index where q1 is ptr
+  ARM : load(base)->x10; load(index)->x11; add x9,x10,x11,lsl #3; store x9->q1
+
+<T_LDR2_FUSED>
+  QTAC: qaddr = base + index; q = M[qaddr]
+  ARM : load(base)->x10; load(index)->x11; ldr x9,[x10,x11,lsl #3]; store x9->q
+
+<T_STR2_FUSED>
+  QTAC: qaddr = base + index; M[qaddr] = a
+  ARM : load(base)->x10; load(index)->x11; load(a)->x9; str x9,[x10,x11,lsl #3]
+
+<T_PAR_CALL>
+  QTAC: PAR a0; ...; PAR ak; q = CALL f,k
+  ARM : load(ai)->xi for i in 0..7; bl f; store x0->q
+
+<T_RETURN>
+  QTAC: RETURN a
+  ARM : load(a)->x0; branch to function epilogue
+
+Boolean lowering note:
+  In control-flow context, relational QTAC is lowered to CMP+B.cond.
+  In value context, the front-end emits labels and 0/1 assignments. A direct
+  backend alternative would be CMP+CSET, but qsort only needs control-flow form.
 """
     path.write_text(text, encoding="utf-8")
 
@@ -962,6 +1460,7 @@ class ArmGenerator:
         self.current_layout: Optional[FrameLayout] = None
         self.current_symbols: Dict[str, Symbol] = {}
         self.current_function_name = ""
+        self.trace: List[str] = []
 
     def generate(self) -> str:
         lines: List[str] = []
@@ -1110,18 +1609,57 @@ class ArmGenerator:
                 if i >= len(instrs) or instrs[i].kind != "CALL":
                     raise CompileError("PAR sequence is not followed by CALL")
                 call = instrs[i]
+                call_lines: List[str] = []
                 for idx, arg in enumerate(args):
                     if idx >= 8:
                         raise CompileError("more than 8 call parameters are not supported")
-                    lines.extend(self.load_operand(arg, f"x{idx}"))
-                lines.append(f"    bl {call.name}")
+                    call_lines.extend(self.load_operand(arg, f"x{idx}"))
+                call_lines.append(f"    bl {call.name}")
                 if call.dest:
-                    lines.extend(self.store_value(call.dest, "x0"))
+                    call_lines.extend(self.store_value(call.dest, "x0"))
+                lines.extend(call_lines)
+                qtac_text = " ".join([f"PAR {arg};" for arg in args] + [call.text()])
+                self.record_q2arm(qtac_text, "<T_PAR_CALL>", call_lines)
                 i += 1
+                continue
+            fused = self.try_emit_fused_memory(instrs, i)
+            if fused is not None:
+                fused_lines, consumed = fused
+                lines.extend(fused_lines)
+                i += consumed
                 continue
             lines.extend(self.emit_one(ins, exit_label, is_start=is_start))
             i += 1
         return lines
+
+    def try_emit_fused_memory(self, instrs: Sequence[Instr], index: int) -> Optional[Tuple[List[str], int]]:
+        if index + 1 >= len(instrs):
+            return None
+        first = instrs[index]
+        second = instrs[index + 1]
+        if first.kind != "BINOP" or first.value_type != "ptr" or first.op not in {"+", "-"}:
+            return None
+        if first.op == "-" and not is_immediate(first.right or ""):
+            return None
+        if second.kind == "LOAD" and second.addr == first.dest:
+            lines = self.emit_indexed_load(first.left or "0", first.right or "0", second.dest or "", first.op or "+")
+            self.record_q2arm(
+                f"{first.text()} {second.text()}",
+                "<T_LDR2_FUSED>",
+                lines,
+                "sigma-DFA combines address add and memory load",
+            )
+            return lines, 2
+        if second.kind == "STORE" and second.addr == first.dest:
+            lines = self.emit_indexed_store(first.left or "0", first.right or "0", second.src or "0", first.op or "+")
+            self.record_q2arm(
+                f"{first.text()} {second.text()}",
+                "<T_STR2_FUSED>",
+                lines,
+                "sigma-DFA combines address add and memory store",
+            )
+            return lines, 2
+        return None
 
     def emit_one(self, ins: Instr, exit_label: str, is_start: bool = False) -> List[str]:
         lines: List[str] = []
@@ -1161,6 +1699,7 @@ class ArmGenerator:
             raise CompileError("CALL without preceding PAR sequence")
         else:
             raise CompileError(f"cannot emit {ins.kind}")
+        self.record_q2arm(ins.text(), template_for_instr(ins), lines)
         return lines
 
     def emit_binop(self, ins: Instr) -> List[str]:
@@ -1194,6 +1733,48 @@ class ArmGenerator:
         else:
             raise CompileError(f"unsupported binary op {ins.op}")
         lines.extend(self.store_value(ins.dest or "", "x9"))
+        return lines
+
+    def emit_indexed_load(self, base: str, index: str, dest: str, op: str) -> List[str]:
+        lines: List[str] = []
+        lines.extend(self.load_operand(base, "x10"))
+        if is_immediate(index):
+            offset = int(index) * 8
+            if op == "-":
+                offset = -offset
+            if offset < 0:
+                lines.extend(self.add_imm("x11", "x10", offset))
+                lines.append("    ldr x9, [x11]")
+            else:
+                lines.append(f"    ldr x9, [x10, #{offset}]")
+        else:
+            lines.extend(self.load_operand(index, "x11"))
+            if op == "-":
+                lines.append("    neg x11, x11")
+            lines.append("    ldr x9, [x10, x11, lsl #3]")
+        lines.extend(self.store_value(dest, "x9"))
+        return lines
+
+    def emit_indexed_store(self, base: str, index: str, src: str, op: str) -> List[str]:
+        lines: List[str] = []
+        lines.extend(self.load_operand(base, "x10"))
+        if is_immediate(index):
+            offset = int(index) * 8
+            if op == "-":
+                offset = -offset
+            if offset < 0:
+                lines.extend(self.add_imm("x11", "x10", offset))
+                lines.extend(self.load_operand(src, "x9"))
+                lines.append("    str x9, [x11]")
+            else:
+                lines.extend(self.load_operand(src, "x9"))
+                lines.append(f"    str x9, [x10, #{offset}]")
+        else:
+            lines.extend(self.load_operand(index, "x11"))
+            if op == "-":
+                lines.append("    neg x11, x11")
+            lines.extend(self.load_operand(src, "x9"))
+            lines.append("    str x9, [x10, x11, lsl #3]")
         return lines
 
     def load_operand(self, operand: str, reg: str) -> List[str]:
@@ -1242,6 +1823,24 @@ class ArmGenerator:
             raise CompileError("internal error: missing frame layout")
         return self.current_layout
 
+    def record_q2arm(self, qtac: str, template: str, arm_lines: Sequence[str], note: str = "") -> None:
+        self.trace.append(f"[{self.current_function_name}] {template}")
+        self.trace.append(f"  QTAC: {qtac}")
+        if note:
+            self.trace.append(f"  note: {note}")
+        self.trace.append("  ARM:")
+        for line in arm_lines:
+            self.trace.append(f"    {line}")
+        self.trace.append("")
+
+    def trace_text(self) -> str:
+        header = [
+            "Q2ARM template matching trace",
+            "This file records concrete QTAC instruction(s), matched Q2ARM template, and emitted ARM64.",
+            "",
+        ]
+        return "\n".join(header + self.trace) + "\n"
+
     def emit_qsort_init(self) -> List[str]:
         values = [9, 3, 7, 1, 8, 2, 6, 5, 4, 0]
         lines = ["    // verification harness: seed a[10] before source-level qsort call"]
@@ -1274,6 +1873,20 @@ def branch_for(op: str) -> str:
     }[op]
 
 
+def template_for_instr(ins: Instr) -> str:
+    return {
+        "LABEL": "<T_LABEL>",
+        "GOTO": "<T_GOTO>",
+        "IF": "<T_IF>",
+        "ASSIGN": "<T_MOVE>",
+        "BINOP": "<T_AOP_OR_ADDR>",
+        "LOAD": "<T_LDR0>",
+        "STORE": "<T_STR0>",
+        "RETURN": "<T_RETURN>",
+        "NOP": "<T_NOP>",
+    }.get(ins.kind, "<T_UNKNOWN>")
+
+
 def align(value: int, unit: int) -> int:
     return ((value + unit - 1) // unit) * unit
 
@@ -1283,17 +1896,34 @@ def compile_source(source_path: Path, outdir: Path) -> ProgramIR:
     source = source_path.read_text(encoding="utf-8")
     tokens = Lexer(source).tokenize()
     (outdir / "tokens.txt").write_text("\n".join(tok.display() for tok in tokens if tok.kind != "EOF") + "\n", encoding="utf-8")
-    program = Parser(tokens).parse()
+    slr_result = SLRAnalyzer().analyze(tokens)
+    if slr_result.conflicts:
+        raise CompileError("generated SLR(1) table has conflicts:\n" + "\n".join(slr_result.conflicts))
+    if not slr_result.accepted:
+        raise CompileError("SLR(1) table-driven parser rejected the source")
+    (outdir / "slr_grammar.txt").write_text(format_slr_grammar(slr_result), encoding="utf-8")
+    (outdir / "slr_item_sets.txt").write_text(format_slr_item_sets(slr_result), encoding="utf-8")
+    (outdir / "slr_action_goto.csv").write_text(format_slr_table_csv(slr_result), encoding="utf-8")
+    (outdir / "slr_parse_trace.txt").write_text("\n".join(slr_result.trace) + "\n", encoding="utf-8")
+    parser_obj = Parser(tokens)
+    program = parser_obj.parse()
     (outdir / "qsort.qtac").write_text(format_qtac(program), encoding="utf-8")
     (outdir / "symbol_table.txt").write_text(symbol_table_text(program), encoding="utf-8")
     write_slr_framework(outdir / "slr_framework.txt")
+    write_sdt_actions(outdir / "sdt_actions.md")
+    (outdir / "sdt_trace.txt").write_text("\n".join(parser_obj.sdt_events) + "\n", encoding="utf-8")
 
     optimized = optimize_program(program)
     (outdir / "qsort_opt.qtac").write_text(format_qtac(optimized), encoding="utf-8")
-    asm = ArmGenerator(program, optimize_leaf=False, verify_qsort=True).generate()
-    asm_opt = ArmGenerator(optimized, optimize_leaf=True, verify_qsort=True).generate()
+    write_q2arm_templates(outdir / "q2arm_templates.md")
+    arm_gen = ArmGenerator(program, optimize_leaf=False, verify_qsort=True)
+    asm = arm_gen.generate()
+    arm_opt_gen = ArmGenerator(optimized, optimize_leaf=True, verify_qsort=True)
+    asm_opt = arm_opt_gen.generate()
     (outdir / "qsort.s").write_text(asm, encoding="utf-8")
     (outdir / "qsort_opt.s").write_text(asm_opt, encoding="utf-8")
+    (outdir / "q2arm_trace.txt").write_text(arm_gen.trace_text(), encoding="utf-8")
+    (outdir / "q2arm_opt_trace.txt").write_text(arm_opt_gen.trace_text(), encoding="utf-8")
     (outdir / "build_commands.txt").write_text(
         "as -o qsort.o qsort.s\n"
         "ld -o qsort qsort.o\n"

@@ -1,0 +1,1088 @@
+SLR(1) LR(0) item sets: 123 states
+
+I0:
+  p00: S' -> · Program
+  p01: Program -> · { TopList }
+
+I1:
+  p01: Program -> { · TopList }
+  p02: TopList -> · TopList TopItem
+  p03: TopList -> ·
+
+I2:
+  p00: S' -> Program ·
+
+I3:
+  p01: Program -> { TopList · }
+  p02: TopList -> TopList · TopItem
+  p04: TopItem -> · Decl
+  p05: TopItem -> · Func
+  p06: TopItem -> · Stmt
+  p07: Decl -> · TYPE ID ArrayDecl ;
+  p10: Func -> · TYPE ID ( ParamSeq ) Block
+  p16: Block -> · { BlockList }
+  p21: Stmt -> · Matched
+  p22: Stmt -> · Unmatched
+  p23: Matched -> · ;
+  p24: Matched -> · Expr ;
+  p25: Matched -> · while ( Expr ) Matched
+  p26: Matched -> · return Expr ;
+  p27: Matched -> · Block
+  p28: Matched -> · if ( Expr ) Matched else Matched
+  p29: Unmatched -> · if ( Expr ) Stmt
+  p30: Unmatched -> · if ( Expr ) Matched else Unmatched
+  p31: Unmatched -> · while ( Expr ) Unmatched
+  p32: Expr -> · Assign
+  p33: Assign -> · Or AssignTail
+  p37: Or -> · Or || And
+  p38: Or -> · And
+  p39: And -> · And && Eq
+  p40: And -> · Eq
+  p41: Eq -> · Eq == Rel
+  p42: Eq -> · Eq != Rel
+  p43: Eq -> · Rel
+  p44: Rel -> · Rel < Add
+  p45: Rel -> · Rel <= Add
+  p46: Rel -> · Rel > Add
+  p47: Rel -> · Rel >= Add
+  p48: Rel -> · Add
+  p49: Add -> · Add + Mul
+  p50: Add -> · Add - Mul
+  p51: Add -> · Mul
+  p52: Mul -> · Mul * Unary
+  p53: Mul -> · Mul / Unary
+  p54: Mul -> · Unary
+  p55: Unary -> · ! Unary
+  p56: Unary -> · - Unary
+  p57: Unary -> · Postfix
+  p58: Postfix -> · Primary PostfixTail
+  p62: Primary -> · NUM
+  p63: Primary -> · ID PrimaryTail
+  p64: Primary -> · ( Expr )
+
+I4:
+  p07: Decl -> TYPE · ID ArrayDecl ;
+  p10: Func -> TYPE · ID ( ParamSeq ) Block
+
+I5:
+  p63: Primary -> ID · PrimaryTail
+  p65: PrimaryTail -> · ( ArgSeq )
+  p66: PrimaryTail -> ·
+
+I6:
+  p62: Primary -> NUM ·
+
+I7:
+  p16: Block -> { · BlockList }
+  p17: BlockList -> · BlockList BlockItem
+  p18: BlockList -> ·
+
+I8:
+  p01: Program -> { TopList } ·
+
+I9:
+  p32: Expr -> · Assign
+  p33: Assign -> · Or AssignTail
+  p37: Or -> · Or || And
+  p38: Or -> · And
+  p39: And -> · And && Eq
+  p40: And -> · Eq
+  p41: Eq -> · Eq == Rel
+  p42: Eq -> · Eq != Rel
+  p43: Eq -> · Rel
+  p44: Rel -> · Rel < Add
+  p45: Rel -> · Rel <= Add
+  p46: Rel -> · Rel > Add
+  p47: Rel -> · Rel >= Add
+  p48: Rel -> · Add
+  p49: Add -> · Add + Mul
+  p50: Add -> · Add - Mul
+  p51: Add -> · Mul
+  p52: Mul -> · Mul * Unary
+  p53: Mul -> · Mul / Unary
+  p54: Mul -> · Unary
+  p55: Unary -> · ! Unary
+  p56: Unary -> · - Unary
+  p57: Unary -> · Postfix
+  p58: Postfix -> · Primary PostfixTail
+  p62: Primary -> · NUM
+  p63: Primary -> · ID PrimaryTail
+  p64: Primary -> · ( Expr )
+  p64: Primary -> ( · Expr )
+
+I10:
+  p23: Matched -> ; ·
+
+I11:
+  p55: Unary -> · ! Unary
+  p55: Unary -> ! · Unary
+  p56: Unary -> · - Unary
+  p57: Unary -> · Postfix
+  p58: Postfix -> · Primary PostfixTail
+  p62: Primary -> · NUM
+  p63: Primary -> · ID PrimaryTail
+  p64: Primary -> · ( Expr )
+
+I12:
+  p55: Unary -> · ! Unary
+  p56: Unary -> · - Unary
+  p56: Unary -> - · Unary
+  p57: Unary -> · Postfix
+  p58: Postfix -> · Primary PostfixTail
+  p62: Primary -> · NUM
+  p63: Primary -> · ID PrimaryTail
+  p64: Primary -> · ( Expr )
+
+I13:
+  p48: Rel -> Add ·
+  p49: Add -> Add · + Mul
+  p50: Add -> Add · - Mul
+
+I14:
+  p38: Or -> And ·
+  p39: And -> And · && Eq
+
+I15:
+  p32: Expr -> Assign ·
+
+I16:
+  p27: Matched -> Block ·
+
+I17:
+  p04: TopItem -> Decl ·
+
+I18:
+  p40: And -> Eq ·
+  p41: Eq -> Eq · == Rel
+  p42: Eq -> Eq · != Rel
+
+I19:
+  p24: Matched -> Expr · ;
+
+I20:
+  p05: TopItem -> Func ·
+
+I21:
+  p21: Stmt -> Matched ·
+
+I22:
+  p51: Add -> Mul ·
+  p52: Mul -> Mul · * Unary
+  p53: Mul -> Mul · / Unary
+
+I23:
+  p33: Assign -> Or · AssignTail
+  p34: AssignTail -> · = Assign
+  p35: AssignTail -> · += Assign
+  p36: AssignTail -> ·
+  p37: Or -> Or · || And
+
+I24:
+  p57: Unary -> Postfix ·
+
+I25:
+  p58: Postfix -> Primary · PostfixTail
+  p59: PostfixTail -> · [ Expr ] PostfixTail
+  p60: PostfixTail -> · [ ] PostfixTail
+  p61: PostfixTail -> ·
+
+I26:
+  p43: Eq -> Rel ·
+  p44: Rel -> Rel · < Add
+  p45: Rel -> Rel · <= Add
+  p46: Rel -> Rel · > Add
+  p47: Rel -> Rel · >= Add
+
+I27:
+  p06: TopItem -> Stmt ·
+
+I28:
+  p02: TopList -> TopList TopItem ·
+
+I29:
+  p54: Mul -> Unary ·
+
+I30:
+  p22: Stmt -> Unmatched ·
+
+I31:
+  p28: Matched -> if · ( Expr ) Matched else Matched
+  p29: Unmatched -> if · ( Expr ) Stmt
+  p30: Unmatched -> if · ( Expr ) Matched else Unmatched
+
+I32:
+  p26: Matched -> return · Expr ;
+  p32: Expr -> · Assign
+  p33: Assign -> · Or AssignTail
+  p37: Or -> · Or || And
+  p38: Or -> · And
+  p39: And -> · And && Eq
+  p40: And -> · Eq
+  p41: Eq -> · Eq == Rel
+  p42: Eq -> · Eq != Rel
+  p43: Eq -> · Rel
+  p44: Rel -> · Rel < Add
+  p45: Rel -> · Rel <= Add
+  p46: Rel -> · Rel > Add
+  p47: Rel -> · Rel >= Add
+  p48: Rel -> · Add
+  p49: Add -> · Add + Mul
+  p50: Add -> · Add - Mul
+  p51: Add -> · Mul
+  p52: Mul -> · Mul * Unary
+  p53: Mul -> · Mul / Unary
+  p54: Mul -> · Unary
+  p55: Unary -> · ! Unary
+  p56: Unary -> · - Unary
+  p57: Unary -> · Postfix
+  p58: Postfix -> · Primary PostfixTail
+  p62: Primary -> · NUM
+  p63: Primary -> · ID PrimaryTail
+  p64: Primary -> · ( Expr )
+
+I33:
+  p25: Matched -> while · ( Expr ) Matched
+  p31: Unmatched -> while · ( Expr ) Unmatched
+
+I34:
+  p07: Decl -> TYPE ID · ArrayDecl ;
+  p08: ArrayDecl -> · [ NUM ]
+  p09: ArrayDecl -> ·
+  p10: Func -> TYPE ID · ( ParamSeq ) Block
+
+I35:
+  p32: Expr -> · Assign
+  p33: Assign -> · Or AssignTail
+  p37: Or -> · Or || And
+  p38: Or -> · And
+  p39: And -> · And && Eq
+  p40: And -> · Eq
+  p41: Eq -> · Eq == Rel
+  p42: Eq -> · Eq != Rel
+  p43: Eq -> · Rel
+  p44: Rel -> · Rel < Add
+  p45: Rel -> · Rel <= Add
+  p46: Rel -> · Rel > Add
+  p47: Rel -> · Rel >= Add
+  p48: Rel -> · Add
+  p49: Add -> · Add + Mul
+  p50: Add -> · Add - Mul
+  p51: Add -> · Mul
+  p52: Mul -> · Mul * Unary
+  p53: Mul -> · Mul / Unary
+  p54: Mul -> · Unary
+  p55: Unary -> · ! Unary
+  p56: Unary -> · - Unary
+  p57: Unary -> · Postfix
+  p58: Postfix -> · Primary PostfixTail
+  p62: Primary -> · NUM
+  p63: Primary -> · ID PrimaryTail
+  p64: Primary -> · ( Expr )
+  p65: PrimaryTail -> ( · ArgSeq )
+  p67: ArgSeq -> · ArgList
+  p68: ArgSeq -> ·
+  p69: ArgList -> · Expr , ArgList
+  p70: ArgList -> · Expr ,
+  p71: ArgList -> · Expr
+
+I36:
+  p63: Primary -> ID PrimaryTail ·
+
+I37:
+  p07: Decl -> · TYPE ID ArrayDecl ;
+  p16: Block -> · { BlockList }
+  p16: Block -> { BlockList · }
+  p17: BlockList -> BlockList · BlockItem
+  p19: BlockItem -> · Decl
+  p20: BlockItem -> · Stmt
+  p21: Stmt -> · Matched
+  p22: Stmt -> · Unmatched
+  p23: Matched -> · ;
+  p24: Matched -> · Expr ;
+  p25: Matched -> · while ( Expr ) Matched
+  p26: Matched -> · return Expr ;
+  p27: Matched -> · Block
+  p28: Matched -> · if ( Expr ) Matched else Matched
+  p29: Unmatched -> · if ( Expr ) Stmt
+  p30: Unmatched -> · if ( Expr ) Matched else Unmatched
+  p31: Unmatched -> · while ( Expr ) Unmatched
+  p32: Expr -> · Assign
+  p33: Assign -> · Or AssignTail
+  p37: Or -> · Or || And
+  p38: Or -> · And
+  p39: And -> · And && Eq
+  p40: And -> · Eq
+  p41: Eq -> · Eq == Rel
+  p42: Eq -> · Eq != Rel
+  p43: Eq -> · Rel
+  p44: Rel -> · Rel < Add
+  p45: Rel -> · Rel <= Add
+  p46: Rel -> · Rel > Add
+  p47: Rel -> · Rel >= Add
+  p48: Rel -> · Add
+  p49: Add -> · Add + Mul
+  p50: Add -> · Add - Mul
+  p51: Add -> · Mul
+  p52: Mul -> · Mul * Unary
+  p53: Mul -> · Mul / Unary
+  p54: Mul -> · Unary
+  p55: Unary -> · ! Unary
+  p56: Unary -> · - Unary
+  p57: Unary -> · Postfix
+  p58: Postfix -> · Primary PostfixTail
+  p62: Primary -> · NUM
+  p63: Primary -> · ID PrimaryTail
+  p64: Primary -> · ( Expr )
+
+I38:
+  p64: Primary -> ( Expr · )
+
+I39:
+  p55: Unary -> ! Unary ·
+
+I40:
+  p56: Unary -> - Unary ·
+
+I41:
+  p49: Add -> Add + · Mul
+  p52: Mul -> · Mul * Unary
+  p53: Mul -> · Mul / Unary
+  p54: Mul -> · Unary
+  p55: Unary -> · ! Unary
+  p56: Unary -> · - Unary
+  p57: Unary -> · Postfix
+  p58: Postfix -> · Primary PostfixTail
+  p62: Primary -> · NUM
+  p63: Primary -> · ID PrimaryTail
+  p64: Primary -> · ( Expr )
+
+I42:
+  p50: Add -> Add - · Mul
+  p52: Mul -> · Mul * Unary
+  p53: Mul -> · Mul / Unary
+  p54: Mul -> · Unary
+  p55: Unary -> · ! Unary
+  p56: Unary -> · - Unary
+  p57: Unary -> · Postfix
+  p58: Postfix -> · Primary PostfixTail
+  p62: Primary -> · NUM
+  p63: Primary -> · ID PrimaryTail
+  p64: Primary -> · ( Expr )
+
+I43:
+  p39: And -> And && · Eq
+  p41: Eq -> · Eq == Rel
+  p42: Eq -> · Eq != Rel
+  p43: Eq -> · Rel
+  p44: Rel -> · Rel < Add
+  p45: Rel -> · Rel <= Add
+  p46: Rel -> · Rel > Add
+  p47: Rel -> · Rel >= Add
+  p48: Rel -> · Add
+  p49: Add -> · Add + Mul
+  p50: Add -> · Add - Mul
+  p51: Add -> · Mul
+  p52: Mul -> · Mul * Unary
+  p53: Mul -> · Mul / Unary
+  p54: Mul -> · Unary
+  p55: Unary -> · ! Unary
+  p56: Unary -> · - Unary
+  p57: Unary -> · Postfix
+  p58: Postfix -> · Primary PostfixTail
+  p62: Primary -> · NUM
+  p63: Primary -> · ID PrimaryTail
+  p64: Primary -> · ( Expr )
+
+I44:
+  p42: Eq -> Eq != · Rel
+  p44: Rel -> · Rel < Add
+  p45: Rel -> · Rel <= Add
+  p46: Rel -> · Rel > Add
+  p47: Rel -> · Rel >= Add
+  p48: Rel -> · Add
+  p49: Add -> · Add + Mul
+  p50: Add -> · Add - Mul
+  p51: Add -> · Mul
+  p52: Mul -> · Mul * Unary
+  p53: Mul -> · Mul / Unary
+  p54: Mul -> · Unary
+  p55: Unary -> · ! Unary
+  p56: Unary -> · - Unary
+  p57: Unary -> · Postfix
+  p58: Postfix -> · Primary PostfixTail
+  p62: Primary -> · NUM
+  p63: Primary -> · ID PrimaryTail
+  p64: Primary -> · ( Expr )
+
+I45:
+  p41: Eq -> Eq == · Rel
+  p44: Rel -> · Rel < Add
+  p45: Rel -> · Rel <= Add
+  p46: Rel -> · Rel > Add
+  p47: Rel -> · Rel >= Add
+  p48: Rel -> · Add
+  p49: Add -> · Add + Mul
+  p50: Add -> · Add - Mul
+  p51: Add -> · Mul
+  p52: Mul -> · Mul * Unary
+  p53: Mul -> · Mul / Unary
+  p54: Mul -> · Unary
+  p55: Unary -> · ! Unary
+  p56: Unary -> · - Unary
+  p57: Unary -> · Postfix
+  p58: Postfix -> · Primary PostfixTail
+  p62: Primary -> · NUM
+  p63: Primary -> · ID PrimaryTail
+  p64: Primary -> · ( Expr )
+
+I46:
+  p24: Matched -> Expr ; ·
+
+I47:
+  p52: Mul -> Mul * · Unary
+  p55: Unary -> · ! Unary
+  p56: Unary -> · - Unary
+  p57: Unary -> · Postfix
+  p58: Postfix -> · Primary PostfixTail
+  p62: Primary -> · NUM
+  p63: Primary -> · ID PrimaryTail
+  p64: Primary -> · ( Expr )
+
+I48:
+  p53: Mul -> Mul / · Unary
+  p55: Unary -> · ! Unary
+  p56: Unary -> · - Unary
+  p57: Unary -> · Postfix
+  p58: Postfix -> · Primary PostfixTail
+  p62: Primary -> · NUM
+  p63: Primary -> · ID PrimaryTail
+  p64: Primary -> · ( Expr )
+
+I49:
+  p33: Assign -> · Or AssignTail
+  p35: AssignTail -> += · Assign
+  p37: Or -> · Or || And
+  p38: Or -> · And
+  p39: And -> · And && Eq
+  p40: And -> · Eq
+  p41: Eq -> · Eq == Rel
+  p42: Eq -> · Eq != Rel
+  p43: Eq -> · Rel
+  p44: Rel -> · Rel < Add
+  p45: Rel -> · Rel <= Add
+  p46: Rel -> · Rel > Add
+  p47: Rel -> · Rel >= Add
+  p48: Rel -> · Add
+  p49: Add -> · Add + Mul
+  p50: Add -> · Add - Mul
+  p51: Add -> · Mul
+  p52: Mul -> · Mul * Unary
+  p53: Mul -> · Mul / Unary
+  p54: Mul -> · Unary
+  p55: Unary -> · ! Unary
+  p56: Unary -> · - Unary
+  p57: Unary -> · Postfix
+  p58: Postfix -> · Primary PostfixTail
+  p62: Primary -> · NUM
+  p63: Primary -> · ID PrimaryTail
+  p64: Primary -> · ( Expr )
+
+I50:
+  p33: Assign -> · Or AssignTail
+  p34: AssignTail -> = · Assign
+  p37: Or -> · Or || And
+  p38: Or -> · And
+  p39: And -> · And && Eq
+  p40: And -> · Eq
+  p41: Eq -> · Eq == Rel
+  p42: Eq -> · Eq != Rel
+  p43: Eq -> · Rel
+  p44: Rel -> · Rel < Add
+  p45: Rel -> · Rel <= Add
+  p46: Rel -> · Rel > Add
+  p47: Rel -> · Rel >= Add
+  p48: Rel -> · Add
+  p49: Add -> · Add + Mul
+  p50: Add -> · Add - Mul
+  p51: Add -> · Mul
+  p52: Mul -> · Mul * Unary
+  p53: Mul -> · Mul / Unary
+  p54: Mul -> · Unary
+  p55: Unary -> · ! Unary
+  p56: Unary -> · - Unary
+  p57: Unary -> · Postfix
+  p58: Postfix -> · Primary PostfixTail
+  p62: Primary -> · NUM
+  p63: Primary -> · ID PrimaryTail
+  p64: Primary -> · ( Expr )
+
+I51:
+  p33: Assign -> Or AssignTail ·
+
+I52:
+  p37: Or -> Or || · And
+  p39: And -> · And && Eq
+  p40: And -> · Eq
+  p41: Eq -> · Eq == Rel
+  p42: Eq -> · Eq != Rel
+  p43: Eq -> · Rel
+  p44: Rel -> · Rel < Add
+  p45: Rel -> · Rel <= Add
+  p46: Rel -> · Rel > Add
+  p47: Rel -> · Rel >= Add
+  p48: Rel -> · Add
+  p49: Add -> · Add + Mul
+  p50: Add -> · Add - Mul
+  p51: Add -> · Mul
+  p52: Mul -> · Mul * Unary
+  p53: Mul -> · Mul / Unary
+  p54: Mul -> · Unary
+  p55: Unary -> · ! Unary
+  p56: Unary -> · - Unary
+  p57: Unary -> · Postfix
+  p58: Postfix -> · Primary PostfixTail
+  p62: Primary -> · NUM
+  p63: Primary -> · ID PrimaryTail
+  p64: Primary -> · ( Expr )
+
+I53:
+  p32: Expr -> · Assign
+  p33: Assign -> · Or AssignTail
+  p37: Or -> · Or || And
+  p38: Or -> · And
+  p39: And -> · And && Eq
+  p40: And -> · Eq
+  p41: Eq -> · Eq == Rel
+  p42: Eq -> · Eq != Rel
+  p43: Eq -> · Rel
+  p44: Rel -> · Rel < Add
+  p45: Rel -> · Rel <= Add
+  p46: Rel -> · Rel > Add
+  p47: Rel -> · Rel >= Add
+  p48: Rel -> · Add
+  p49: Add -> · Add + Mul
+  p50: Add -> · Add - Mul
+  p51: Add -> · Mul
+  p52: Mul -> · Mul * Unary
+  p53: Mul -> · Mul / Unary
+  p54: Mul -> · Unary
+  p55: Unary -> · ! Unary
+  p56: Unary -> · - Unary
+  p57: Unary -> · Postfix
+  p58: Postfix -> · Primary PostfixTail
+  p59: PostfixTail -> [ · Expr ] PostfixTail
+  p60: PostfixTail -> [ · ] PostfixTail
+  p62: Primary -> · NUM
+  p63: Primary -> · ID PrimaryTail
+  p64: Primary -> · ( Expr )
+
+I54:
+  p58: Postfix -> Primary PostfixTail ·
+
+I55:
+  p44: Rel -> Rel < · Add
+  p49: Add -> · Add + Mul
+  p50: Add -> · Add - Mul
+  p51: Add -> · Mul
+  p52: Mul -> · Mul * Unary
+  p53: Mul -> · Mul / Unary
+  p54: Mul -> · Unary
+  p55: Unary -> · ! Unary
+  p56: Unary -> · - Unary
+  p57: Unary -> · Postfix
+  p58: Postfix -> · Primary PostfixTail
+  p62: Primary -> · NUM
+  p63: Primary -> · ID PrimaryTail
+  p64: Primary -> · ( Expr )
+
+I56:
+  p45: Rel -> Rel <= · Add
+  p49: Add -> · Add + Mul
+  p50: Add -> · Add - Mul
+  p51: Add -> · Mul
+  p52: Mul -> · Mul * Unary
+  p53: Mul -> · Mul / Unary
+  p54: Mul -> · Unary
+  p55: Unary -> · ! Unary
+  p56: Unary -> · - Unary
+  p57: Unary -> · Postfix
+  p58: Postfix -> · Primary PostfixTail
+  p62: Primary -> · NUM
+  p63: Primary -> · ID PrimaryTail
+  p64: Primary -> · ( Expr )
+
+I57:
+  p46: Rel -> Rel > · Add
+  p49: Add -> · Add + Mul
+  p50: Add -> · Add - Mul
+  p51: Add -> · Mul
+  p52: Mul -> · Mul * Unary
+  p53: Mul -> · Mul / Unary
+  p54: Mul -> · Unary
+  p55: Unary -> · ! Unary
+  p56: Unary -> · - Unary
+  p57: Unary -> · Postfix
+  p58: Postfix -> · Primary PostfixTail
+  p62: Primary -> · NUM
+  p63: Primary -> · ID PrimaryTail
+  p64: Primary -> · ( Expr )
+
+I58:
+  p47: Rel -> Rel >= · Add
+  p49: Add -> · Add + Mul
+  p50: Add -> · Add - Mul
+  p51: Add -> · Mul
+  p52: Mul -> · Mul * Unary
+  p53: Mul -> · Mul / Unary
+  p54: Mul -> · Unary
+  p55: Unary -> · ! Unary
+  p56: Unary -> · - Unary
+  p57: Unary -> · Postfix
+  p58: Postfix -> · Primary PostfixTail
+  p62: Primary -> · NUM
+  p63: Primary -> · ID PrimaryTail
+  p64: Primary -> · ( Expr )
+
+I59:
+  p28: Matched -> if ( · Expr ) Matched else Matched
+  p29: Unmatched -> if ( · Expr ) Stmt
+  p30: Unmatched -> if ( · Expr ) Matched else Unmatched
+  p32: Expr -> · Assign
+  p33: Assign -> · Or AssignTail
+  p37: Or -> · Or || And
+  p38: Or -> · And
+  p39: And -> · And && Eq
+  p40: And -> · Eq
+  p41: Eq -> · Eq == Rel
+  p42: Eq -> · Eq != Rel
+  p43: Eq -> · Rel
+  p44: Rel -> · Rel < Add
+  p45: Rel -> · Rel <= Add
+  p46: Rel -> · Rel > Add
+  p47: Rel -> · Rel >= Add
+  p48: Rel -> · Add
+  p49: Add -> · Add + Mul
+  p50: Add -> · Add - Mul
+  p51: Add -> · Mul
+  p52: Mul -> · Mul * Unary
+  p53: Mul -> · Mul / Unary
+  p54: Mul -> · Unary
+  p55: Unary -> · ! Unary
+  p56: Unary -> · - Unary
+  p57: Unary -> · Postfix
+  p58: Postfix -> · Primary PostfixTail
+  p62: Primary -> · NUM
+  p63: Primary -> · ID PrimaryTail
+  p64: Primary -> · ( Expr )
+
+I60:
+  p26: Matched -> return Expr · ;
+
+I61:
+  p25: Matched -> while ( · Expr ) Matched
+  p31: Unmatched -> while ( · Expr ) Unmatched
+  p32: Expr -> · Assign
+  p33: Assign -> · Or AssignTail
+  p37: Or -> · Or || And
+  p38: Or -> · And
+  p39: And -> · And && Eq
+  p40: And -> · Eq
+  p41: Eq -> · Eq == Rel
+  p42: Eq -> · Eq != Rel
+  p43: Eq -> · Rel
+  p44: Rel -> · Rel < Add
+  p45: Rel -> · Rel <= Add
+  p46: Rel -> · Rel > Add
+  p47: Rel -> · Rel >= Add
+  p48: Rel -> · Add
+  p49: Add -> · Add + Mul
+  p50: Add -> · Add - Mul
+  p51: Add -> · Mul
+  p52: Mul -> · Mul * Unary
+  p53: Mul -> · Mul / Unary
+  p54: Mul -> · Unary
+  p55: Unary -> · ! Unary
+  p56: Unary -> · - Unary
+  p57: Unary -> · Postfix
+  p58: Postfix -> · Primary PostfixTail
+  p62: Primary -> · NUM
+  p63: Primary -> · ID PrimaryTail
+  p64: Primary -> · ( Expr )
+
+I62:
+  p10: Func -> TYPE ID ( · ParamSeq ) Block
+  p11: ParamSeq -> · Param ParamSeq
+  p12: ParamSeq -> ·
+  p13: Param -> · TYPE ID ParamArray ;
+
+I63:
+  p08: ArrayDecl -> [ · NUM ]
+
+I64:
+  p07: Decl -> TYPE ID ArrayDecl · ;
+
+I65:
+  p67: ArgSeq -> ArgList ·
+
+I66:
+  p65: PrimaryTail -> ( ArgSeq · )
+
+I67:
+  p69: ArgList -> Expr · , ArgList
+  p70: ArgList -> Expr · ,
+  p71: ArgList -> Expr ·
+
+I68:
+  p07: Decl -> TYPE · ID ArrayDecl ;
+
+I69:
+  p16: Block -> { BlockList } ·
+
+I70:
+  p17: BlockList -> BlockList BlockItem ·
+
+I71:
+  p19: BlockItem -> Decl ·
+
+I72:
+  p20: BlockItem -> Stmt ·
+
+I73:
+  p64: Primary -> ( Expr ) ·
+
+I74:
+  p49: Add -> Add + Mul ·
+  p52: Mul -> Mul · * Unary
+  p53: Mul -> Mul · / Unary
+
+I75:
+  p50: Add -> Add - Mul ·
+  p52: Mul -> Mul · * Unary
+  p53: Mul -> Mul · / Unary
+
+I76:
+  p39: And -> And && Eq ·
+  p41: Eq -> Eq · == Rel
+  p42: Eq -> Eq · != Rel
+
+I77:
+  p42: Eq -> Eq != Rel ·
+  p44: Rel -> Rel · < Add
+  p45: Rel -> Rel · <= Add
+  p46: Rel -> Rel · > Add
+  p47: Rel -> Rel · >= Add
+
+I78:
+  p41: Eq -> Eq == Rel ·
+  p44: Rel -> Rel · < Add
+  p45: Rel -> Rel · <= Add
+  p46: Rel -> Rel · > Add
+  p47: Rel -> Rel · >= Add
+
+I79:
+  p52: Mul -> Mul * Unary ·
+
+I80:
+  p53: Mul -> Mul / Unary ·
+
+I81:
+  p35: AssignTail -> += Assign ·
+
+I82:
+  p34: AssignTail -> = Assign ·
+
+I83:
+  p37: Or -> Or || And ·
+  p39: And -> And · && Eq
+
+I84:
+  p59: PostfixTail -> · [ Expr ] PostfixTail
+  p60: PostfixTail -> · [ ] PostfixTail
+  p60: PostfixTail -> [ ] · PostfixTail
+  p61: PostfixTail -> ·
+
+I85:
+  p59: PostfixTail -> [ Expr · ] PostfixTail
+
+I86:
+  p44: Rel -> Rel < Add ·
+  p49: Add -> Add · + Mul
+  p50: Add -> Add · - Mul
+
+I87:
+  p45: Rel -> Rel <= Add ·
+  p49: Add -> Add · + Mul
+  p50: Add -> Add · - Mul
+
+I88:
+  p46: Rel -> Rel > Add ·
+  p49: Add -> Add · + Mul
+  p50: Add -> Add · - Mul
+
+I89:
+  p47: Rel -> Rel >= Add ·
+  p49: Add -> Add · + Mul
+  p50: Add -> Add · - Mul
+
+I90:
+  p28: Matched -> if ( Expr · ) Matched else Matched
+  p29: Unmatched -> if ( Expr · ) Stmt
+  p30: Unmatched -> if ( Expr · ) Matched else Unmatched
+
+I91:
+  p26: Matched -> return Expr ; ·
+
+I92:
+  p25: Matched -> while ( Expr · ) Matched
+  p31: Unmatched -> while ( Expr · ) Unmatched
+
+I93:
+  p13: Param -> TYPE · ID ParamArray ;
+
+I94:
+  p11: ParamSeq -> · Param ParamSeq
+  p11: ParamSeq -> Param · ParamSeq
+  p12: ParamSeq -> ·
+  p13: Param -> · TYPE ID ParamArray ;
+
+I95:
+  p10: Func -> TYPE ID ( ParamSeq · ) Block
+
+I96:
+  p08: ArrayDecl -> [ NUM · ]
+
+I97:
+  p07: Decl -> TYPE ID ArrayDecl ; ·
+
+I98:
+  p65: PrimaryTail -> ( ArgSeq ) ·
+
+I99:
+  p32: Expr -> · Assign
+  p33: Assign -> · Or AssignTail
+  p37: Or -> · Or || And
+  p38: Or -> · And
+  p39: And -> · And && Eq
+  p40: And -> · Eq
+  p41: Eq -> · Eq == Rel
+  p42: Eq -> · Eq != Rel
+  p43: Eq -> · Rel
+  p44: Rel -> · Rel < Add
+  p45: Rel -> · Rel <= Add
+  p46: Rel -> · Rel > Add
+  p47: Rel -> · Rel >= Add
+  p48: Rel -> · Add
+  p49: Add -> · Add + Mul
+  p50: Add -> · Add - Mul
+  p51: Add -> · Mul
+  p52: Mul -> · Mul * Unary
+  p53: Mul -> · Mul / Unary
+  p54: Mul -> · Unary
+  p55: Unary -> · ! Unary
+  p56: Unary -> · - Unary
+  p57: Unary -> · Postfix
+  p58: Postfix -> · Primary PostfixTail
+  p62: Primary -> · NUM
+  p63: Primary -> · ID PrimaryTail
+  p64: Primary -> · ( Expr )
+  p69: ArgList -> · Expr , ArgList
+  p69: ArgList -> Expr , · ArgList
+  p70: ArgList -> · Expr ,
+  p70: ArgList -> Expr , ·
+  p71: ArgList -> · Expr
+
+I100:
+  p07: Decl -> TYPE ID · ArrayDecl ;
+  p08: ArrayDecl -> · [ NUM ]
+  p09: ArrayDecl -> ·
+
+I101:
+  p60: PostfixTail -> [ ] PostfixTail ·
+
+I102:
+  p59: PostfixTail -> · [ Expr ] PostfixTail
+  p59: PostfixTail -> [ Expr ] · PostfixTail
+  p60: PostfixTail -> · [ ] PostfixTail
+  p61: PostfixTail -> ·
+
+I103:
+  p16: Block -> · { BlockList }
+  p21: Stmt -> · Matched
+  p22: Stmt -> · Unmatched
+  p23: Matched -> · ;
+  p24: Matched -> · Expr ;
+  p25: Matched -> · while ( Expr ) Matched
+  p26: Matched -> · return Expr ;
+  p27: Matched -> · Block
+  p28: Matched -> · if ( Expr ) Matched else Matched
+  p28: Matched -> if ( Expr ) · Matched else Matched
+  p29: Unmatched -> · if ( Expr ) Stmt
+  p29: Unmatched -> if ( Expr ) · Stmt
+  p30: Unmatched -> · if ( Expr ) Matched else Unmatched
+  p30: Unmatched -> if ( Expr ) · Matched else Unmatched
+  p31: Unmatched -> · while ( Expr ) Unmatched
+  p32: Expr -> · Assign
+  p33: Assign -> · Or AssignTail
+  p37: Or -> · Or || And
+  p38: Or -> · And
+  p39: And -> · And && Eq
+  p40: And -> · Eq
+  p41: Eq -> · Eq == Rel
+  p42: Eq -> · Eq != Rel
+  p43: Eq -> · Rel
+  p44: Rel -> · Rel < Add
+  p45: Rel -> · Rel <= Add
+  p46: Rel -> · Rel > Add
+  p47: Rel -> · Rel >= Add
+  p48: Rel -> · Add
+  p49: Add -> · Add + Mul
+  p50: Add -> · Add - Mul
+  p51: Add -> · Mul
+  p52: Mul -> · Mul * Unary
+  p53: Mul -> · Mul / Unary
+  p54: Mul -> · Unary
+  p55: Unary -> · ! Unary
+  p56: Unary -> · - Unary
+  p57: Unary -> · Postfix
+  p58: Postfix -> · Primary PostfixTail
+  p62: Primary -> · NUM
+  p63: Primary -> · ID PrimaryTail
+  p64: Primary -> · ( Expr )
+
+I104:
+  p16: Block -> · { BlockList }
+  p23: Matched -> · ;
+  p24: Matched -> · Expr ;
+  p25: Matched -> · while ( Expr ) Matched
+  p25: Matched -> while ( Expr ) · Matched
+  p26: Matched -> · return Expr ;
+  p27: Matched -> · Block
+  p28: Matched -> · if ( Expr ) Matched else Matched
+  p29: Unmatched -> · if ( Expr ) Stmt
+  p30: Unmatched -> · if ( Expr ) Matched else Unmatched
+  p31: Unmatched -> · while ( Expr ) Unmatched
+  p31: Unmatched -> while ( Expr ) · Unmatched
+  p32: Expr -> · Assign
+  p33: Assign -> · Or AssignTail
+  p37: Or -> · Or || And
+  p38: Or -> · And
+  p39: And -> · And && Eq
+  p40: And -> · Eq
+  p41: Eq -> · Eq == Rel
+  p42: Eq -> · Eq != Rel
+  p43: Eq -> · Rel
+  p44: Rel -> · Rel < Add
+  p45: Rel -> · Rel <= Add
+  p46: Rel -> · Rel > Add
+  p47: Rel -> · Rel >= Add
+  p48: Rel -> · Add
+  p49: Add -> · Add + Mul
+  p50: Add -> · Add - Mul
+  p51: Add -> · Mul
+  p52: Mul -> · Mul * Unary
+  p53: Mul -> · Mul / Unary
+  p54: Mul -> · Unary
+  p55: Unary -> · ! Unary
+  p56: Unary -> · - Unary
+  p57: Unary -> · Postfix
+  p58: Postfix -> · Primary PostfixTail
+  p62: Primary -> · NUM
+  p63: Primary -> · ID PrimaryTail
+  p64: Primary -> · ( Expr )
+
+I105:
+  p13: Param -> TYPE ID · ParamArray ;
+  p14: ParamArray -> · [ ]
+  p15: ParamArray -> ·
+
+I106:
+  p11: ParamSeq -> Param ParamSeq ·
+
+I107:
+  p10: Func -> TYPE ID ( ParamSeq ) · Block
+  p16: Block -> · { BlockList }
+
+I108:
+  p08: ArrayDecl -> [ NUM ] ·
+
+I109:
+  p69: ArgList -> Expr , ArgList ·
+
+I110:
+  p59: PostfixTail -> [ Expr ] PostfixTail ·
+
+I111:
+  p21: Stmt -> Matched ·
+  p28: Matched -> if ( Expr ) Matched · else Matched
+  p30: Unmatched -> if ( Expr ) Matched · else Unmatched
+
+I112:
+  p29: Unmatched -> if ( Expr ) Stmt ·
+
+I113:
+  p25: Matched -> while ( Expr ) Matched ·
+
+I114:
+  p31: Unmatched -> while ( Expr ) Unmatched ·
+
+I115:
+  p14: ParamArray -> [ · ]
+
+I116:
+  p13: Param -> TYPE ID ParamArray · ;
+
+I117:
+  p10: Func -> TYPE ID ( ParamSeq ) Block ·
+
+I118:
+  p16: Block -> · { BlockList }
+  p23: Matched -> · ;
+  p24: Matched -> · Expr ;
+  p25: Matched -> · while ( Expr ) Matched
+  p26: Matched -> · return Expr ;
+  p27: Matched -> · Block
+  p28: Matched -> · if ( Expr ) Matched else Matched
+  p28: Matched -> if ( Expr ) Matched else · Matched
+  p29: Unmatched -> · if ( Expr ) Stmt
+  p30: Unmatched -> · if ( Expr ) Matched else Unmatched
+  p30: Unmatched -> if ( Expr ) Matched else · Unmatched
+  p31: Unmatched -> · while ( Expr ) Unmatched
+  p32: Expr -> · Assign
+  p33: Assign -> · Or AssignTail
+  p37: Or -> · Or || And
+  p38: Or -> · And
+  p39: And -> · And && Eq
+  p40: And -> · Eq
+  p41: Eq -> · Eq == Rel
+  p42: Eq -> · Eq != Rel
+  p43: Eq -> · Rel
+  p44: Rel -> · Rel < Add
+  p45: Rel -> · Rel <= Add
+  p46: Rel -> · Rel > Add
+  p47: Rel -> · Rel >= Add
+  p48: Rel -> · Add
+  p49: Add -> · Add + Mul
+  p50: Add -> · Add - Mul
+  p51: Add -> · Mul
+  p52: Mul -> · Mul * Unary
+  p53: Mul -> · Mul / Unary
+  p54: Mul -> · Unary
+  p55: Unary -> · ! Unary
+  p56: Unary -> · - Unary
+  p57: Unary -> · Postfix
+  p58: Postfix -> · Primary PostfixTail
+  p62: Primary -> · NUM
+  p63: Primary -> · ID PrimaryTail
+  p64: Primary -> · ( Expr )
+
+I119:
+  p14: ParamArray -> [ ] ·
+
+I120:
+  p13: Param -> TYPE ID ParamArray ; ·
+
+I121:
+  p28: Matched -> if ( Expr ) Matched else Matched ·
+
+I122:
+  p30: Unmatched -> if ( Expr ) Matched else Unmatched ·

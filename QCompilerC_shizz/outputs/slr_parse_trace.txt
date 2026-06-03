@@ -1,0 +1,1195 @@
+SLR(1) table-driven parse trace
+format: step | state | lookahead | action | semantic note
+0000 | I0 | { | shift I1 | token
+0001 | I1 | TYPE | reduce p3: TopList -> epsilon; goto I3 | syntax reduction; attributes propagate
+0002 | I3 | TYPE | shift I4 | token
+0003 | I4 | ID | shift I34 | token
+0004 | I34 | [ | shift I63 | token
+0005 | I63 | NUM | shift I96 | token
+0006 | I96 | ] | shift I108 | token
+0007 | I34 | ; | reduce p8: ArrayDecl -> [ NUM ]; goto I64 | syntax reduction; attributes propagate
+0008 | I64 | ; | shift I97 | token
+0009 | I3 | TYPE | reduce p7: Decl -> TYPE ID ArrayDecl ;; goto I17 | install_symbol; emit global ik d when scope is global
+0010 | I3 | TYPE | reduce p4: TopItem -> Decl; goto I28 | syntax reduction; attributes propagate
+0011 | I1 | TYPE | reduce p2: TopList -> TopList TopItem; goto I3 | syntax reduction; attributes propagate
+0012 | I3 | TYPE | shift I4 | token
+0013 | I4 | ID | shift I34 | token
+0014 | I34 | ( | shift I62 | token
+0015 | I62 | TYPE | shift I93 | token
+0016 | I93 | ID | shift I105 | token
+0017 | I105 | [ | shift I115 | token
+0018 | I115 | ] | shift I119 | token
+0019 | I105 | ; | reduce p14: ParamArray -> [ ]; goto I116 | syntax reduction; attributes propagate
+0020 | I116 | ; | shift I120 | token
+0021 | I62 | TYPE | reduce p13: Param -> TYPE ID ParamArray ;; goto I94 | append formal parameter to current function signature
+0022 | I94 | TYPE | shift I93 | token
+0023 | I93 | ID | shift I105 | token
+0024 | I105 | ; | reduce p15: ParamArray -> epsilon; goto I116 | syntax reduction; attributes propagate
+0025 | I116 | ; | shift I120 | token
+0026 | I94 | TYPE | reduce p13: Param -> TYPE ID ParamArray ;; goto I94 | append formal parameter to current function signature
+0027 | I94 | TYPE | shift I93 | token
+0028 | I93 | ID | shift I105 | token
+0029 | I105 | ; | reduce p15: ParamArray -> epsilon; goto I116 | syntax reduction; attributes propagate
+0030 | I116 | ; | shift I120 | token
+0031 | I94 | ) | reduce p13: Param -> TYPE ID ParamArray ;; goto I94 | append formal parameter to current function signature
+0032 | I94 | ) | reduce p12: ParamSeq -> epsilon; goto I106 | syntax reduction; attributes propagate
+0033 | I94 | ) | reduce p11: ParamSeq -> Param ParamSeq; goto I106 | syntax reduction; attributes propagate
+0034 | I94 | ) | reduce p11: ParamSeq -> Param ParamSeq; goto I106 | syntax reduction; attributes propagate
+0035 | I62 | ) | reduce p11: ParamSeq -> Param ParamSeq; goto I95 | syntax reduction; attributes propagate
+0036 | I95 | ) | shift I107 | token
+0037 | I107 | { | shift I7 | token
+0038 | I7 | TYPE | reduce p18: BlockList -> epsilon; goto I37 | syntax reduction; attributes propagate
+0039 | I37 | TYPE | shift I68 | token
+0040 | I68 | ID | shift I100 | token
+0041 | I100 | ; | reduce p9: ArrayDecl -> epsilon; goto I64 | syntax reduction; attributes propagate
+0042 | I64 | ; | shift I97 | token
+0043 | I37 | ID | reduce p7: Decl -> TYPE ID ArrayDecl ;; goto I71 | install_symbol; emit global ik d when scope is global
+0044 | I37 | ID | reduce p19: BlockItem -> Decl; goto I70 | syntax reduction; attributes propagate
+0045 | I7 | ID | reduce p17: BlockList -> BlockList BlockItem; goto I37 | syntax reduction; attributes propagate
+0046 | I37 | ID | shift I5 | token
+0047 | I5 | = | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0048 | I37 | = | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0049 | I25 | = | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0050 | I37 | = | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0051 | I37 | = | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0052 | I37 | = | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0053 | I37 | = | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0054 | I37 | = | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0055 | I37 | = | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0056 | I37 | = | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0057 | I37 | = | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0058 | I23 | = | shift I50 | token
+0059 | I50 | ID | shift I5 | token
+0060 | I5 | [ | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0061 | I50 | [ | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0062 | I25 | [ | shift I53 | token
+0063 | I53 | ID | shift I5 | token
+0064 | I5 | ] | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0065 | I53 | ] | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0066 | I25 | ] | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0067 | I53 | ] | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0068 | I53 | ] | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0069 | I53 | ] | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0070 | I53 | ] | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0071 | I53 | ] | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0072 | I53 | ] | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0073 | I53 | ] | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0074 | I53 | ] | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0075 | I23 | ] | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0076 | I53 | ] | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0077 | I53 | ] | reduce p32: Expr -> Assign; goto I85 | syntax reduction; attributes propagate
+0078 | I85 | ] | shift I102 | token
+0079 | I102 | ; | reduce p61: PostfixTail -> epsilon; goto I110 | emit array address/load or array-to-pointer decay
+0080 | I25 | ; | reduce p59: PostfixTail -> [ Expr ] PostfixTail; goto I54 | emit array address/load or array-to-pointer decay
+0081 | I50 | ; | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0082 | I50 | ; | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0083 | I50 | ; | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0084 | I50 | ; | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0085 | I50 | ; | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0086 | I50 | ; | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0087 | I50 | ; | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0088 | I50 | ; | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0089 | I23 | ; | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0090 | I50 | ; | reduce p33: Assign -> Or AssignTail; goto I82 | syntax reduction; attributes propagate
+0091 | I23 | ; | reduce p34: AssignTail -> = Assign; goto I51 | emit assignment to variable or M[address]
+0092 | I37 | ; | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0093 | I37 | ; | reduce p32: Expr -> Assign; goto I19 | syntax reduction; attributes propagate
+0094 | I19 | ; | shift I46 | token
+0095 | I37 | ID | reduce p24: Matched -> Expr ;; goto I21 | evaluate expression and keep side effects
+0096 | I37 | ID | reduce p21: Stmt -> Matched; goto I72 | syntax reduction; attributes propagate
+0097 | I37 | ID | reduce p20: BlockItem -> Stmt; goto I70 | syntax reduction; attributes propagate
+0098 | I7 | ID | reduce p17: BlockList -> BlockList BlockItem; goto I37 | syntax reduction; attributes propagate
+0099 | I37 | ID | shift I5 | token
+0100 | I5 | [ | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0101 | I37 | [ | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0102 | I25 | [ | shift I53 | token
+0103 | I53 | ID | shift I5 | token
+0104 | I5 | ] | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0105 | I53 | ] | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0106 | I25 | ] | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0107 | I53 | ] | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0108 | I53 | ] | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0109 | I53 | ] | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0110 | I53 | ] | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0111 | I53 | ] | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0112 | I53 | ] | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0113 | I53 | ] | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0114 | I53 | ] | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0115 | I23 | ] | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0116 | I53 | ] | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0117 | I53 | ] | reduce p32: Expr -> Assign; goto I85 | syntax reduction; attributes propagate
+0118 | I85 | ] | shift I102 | token
+0119 | I102 | = | reduce p61: PostfixTail -> epsilon; goto I110 | emit array address/load or array-to-pointer decay
+0120 | I25 | = | reduce p59: PostfixTail -> [ Expr ] PostfixTail; goto I54 | emit array address/load or array-to-pointer decay
+0121 | I37 | = | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0122 | I37 | = | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0123 | I37 | = | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0124 | I37 | = | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0125 | I37 | = | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0126 | I37 | = | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0127 | I37 | = | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0128 | I37 | = | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0129 | I23 | = | shift I50 | token
+0130 | I50 | ID | shift I5 | token
+0131 | I5 | [ | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0132 | I50 | [ | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0133 | I25 | [ | shift I53 | token
+0134 | I53 | ID | shift I5 | token
+0135 | I5 | ] | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0136 | I53 | ] | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0137 | I25 | ] | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0138 | I53 | ] | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0139 | I53 | ] | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0140 | I53 | ] | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0141 | I53 | ] | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0142 | I53 | ] | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0143 | I53 | ] | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0144 | I53 | ] | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0145 | I53 | ] | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0146 | I23 | ] | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0147 | I53 | ] | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0148 | I53 | ] | reduce p32: Expr -> Assign; goto I85 | syntax reduction; attributes propagate
+0149 | I85 | ] | shift I102 | token
+0150 | I102 | ; | reduce p61: PostfixTail -> epsilon; goto I110 | emit array address/load or array-to-pointer decay
+0151 | I25 | ; | reduce p59: PostfixTail -> [ Expr ] PostfixTail; goto I54 | emit array address/load or array-to-pointer decay
+0152 | I50 | ; | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0153 | I50 | ; | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0154 | I50 | ; | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0155 | I50 | ; | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0156 | I50 | ; | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0157 | I50 | ; | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0158 | I50 | ; | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0159 | I50 | ; | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0160 | I23 | ; | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0161 | I50 | ; | reduce p33: Assign -> Or AssignTail; goto I82 | syntax reduction; attributes propagate
+0162 | I23 | ; | reduce p34: AssignTail -> = Assign; goto I51 | emit assignment to variable or M[address]
+0163 | I37 | ; | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0164 | I37 | ; | reduce p32: Expr -> Assign; goto I19 | syntax reduction; attributes propagate
+0165 | I19 | ; | shift I46 | token
+0166 | I37 | ID | reduce p24: Matched -> Expr ;; goto I21 | evaluate expression and keep side effects
+0167 | I37 | ID | reduce p21: Stmt -> Matched; goto I72 | syntax reduction; attributes propagate
+0168 | I37 | ID | reduce p20: BlockItem -> Stmt; goto I70 | syntax reduction; attributes propagate
+0169 | I7 | ID | reduce p17: BlockList -> BlockList BlockItem; goto I37 | syntax reduction; attributes propagate
+0170 | I37 | ID | shift I5 | token
+0171 | I5 | [ | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0172 | I37 | [ | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0173 | I25 | [ | shift I53 | token
+0174 | I53 | ID | shift I5 | token
+0175 | I5 | ] | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0176 | I53 | ] | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0177 | I25 | ] | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0178 | I53 | ] | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0179 | I53 | ] | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0180 | I53 | ] | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0181 | I53 | ] | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0182 | I53 | ] | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0183 | I53 | ] | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0184 | I53 | ] | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0185 | I53 | ] | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0186 | I23 | ] | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0187 | I53 | ] | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0188 | I53 | ] | reduce p32: Expr -> Assign; goto I85 | syntax reduction; attributes propagate
+0189 | I85 | ] | shift I102 | token
+0190 | I102 | = | reduce p61: PostfixTail -> epsilon; goto I110 | emit array address/load or array-to-pointer decay
+0191 | I25 | = | reduce p59: PostfixTail -> [ Expr ] PostfixTail; goto I54 | emit array address/load or array-to-pointer decay
+0192 | I37 | = | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0193 | I37 | = | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0194 | I37 | = | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0195 | I37 | = | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0196 | I37 | = | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0197 | I37 | = | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0198 | I37 | = | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0199 | I37 | = | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0200 | I23 | = | shift I50 | token
+0201 | I50 | ID | shift I5 | token
+0202 | I5 | ; | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0203 | I50 | ; | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0204 | I25 | ; | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0205 | I50 | ; | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0206 | I50 | ; | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0207 | I50 | ; | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0208 | I50 | ; | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0209 | I50 | ; | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0210 | I50 | ; | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0211 | I50 | ; | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0212 | I50 | ; | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0213 | I23 | ; | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0214 | I50 | ; | reduce p33: Assign -> Or AssignTail; goto I82 | syntax reduction; attributes propagate
+0215 | I23 | ; | reduce p34: AssignTail -> = Assign; goto I51 | emit assignment to variable or M[address]
+0216 | I37 | ; | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0217 | I37 | ; | reduce p32: Expr -> Assign; goto I19 | syntax reduction; attributes propagate
+0218 | I19 | ; | shift I46 | token
+0219 | I37 | } | reduce p24: Matched -> Expr ;; goto I21 | evaluate expression and keep side effects
+0220 | I37 | } | reduce p21: Stmt -> Matched; goto I72 | syntax reduction; attributes propagate
+0221 | I37 | } | reduce p20: BlockItem -> Stmt; goto I70 | syntax reduction; attributes propagate
+0222 | I7 | } | reduce p17: BlockList -> BlockList BlockItem; goto I37 | syntax reduction; attributes propagate
+0223 | I37 | } | shift I69 | token
+0224 | I107 | TYPE | reduce p16: Block -> { BlockList }; goto I117 | syntax reduction; attributes propagate
+0225 | I3 | TYPE | reduce p10: Func -> TYPE ID ( ParamSeq ) Block; goto I20 | enter_function; bind params; emit LABEL; close scope
+0226 | I3 | TYPE | reduce p5: TopItem -> Func; goto I28 | syntax reduction; attributes propagate
+0227 | I1 | TYPE | reduce p2: TopList -> TopList TopItem; goto I3 | syntax reduction; attributes propagate
+0228 | I3 | TYPE | shift I4 | token
+0229 | I4 | ID | shift I34 | token
+0230 | I34 | ( | shift I62 | token
+0231 | I62 | TYPE | shift I93 | token
+0232 | I93 | ID | shift I105 | token
+0233 | I105 | [ | shift I115 | token
+0234 | I115 | ] | shift I119 | token
+0235 | I105 | ; | reduce p14: ParamArray -> [ ]; goto I116 | syntax reduction; attributes propagate
+0236 | I116 | ; | shift I120 | token
+0237 | I62 | TYPE | reduce p13: Param -> TYPE ID ParamArray ;; goto I94 | append formal parameter to current function signature
+0238 | I94 | TYPE | shift I93 | token
+0239 | I93 | ID | shift I105 | token
+0240 | I105 | ; | reduce p15: ParamArray -> epsilon; goto I116 | syntax reduction; attributes propagate
+0241 | I116 | ; | shift I120 | token
+0242 | I94 | TYPE | reduce p13: Param -> TYPE ID ParamArray ;; goto I94 | append formal parameter to current function signature
+0243 | I94 | TYPE | shift I93 | token
+0244 | I93 | ID | shift I105 | token
+0245 | I105 | ; | reduce p15: ParamArray -> epsilon; goto I116 | syntax reduction; attributes propagate
+0246 | I116 | ; | shift I120 | token
+0247 | I94 | ) | reduce p13: Param -> TYPE ID ParamArray ;; goto I94 | append formal parameter to current function signature
+0248 | I94 | ) | reduce p12: ParamSeq -> epsilon; goto I106 | syntax reduction; attributes propagate
+0249 | I94 | ) | reduce p11: ParamSeq -> Param ParamSeq; goto I106 | syntax reduction; attributes propagate
+0250 | I94 | ) | reduce p11: ParamSeq -> Param ParamSeq; goto I106 | syntax reduction; attributes propagate
+0251 | I62 | ) | reduce p11: ParamSeq -> Param ParamSeq; goto I95 | syntax reduction; attributes propagate
+0252 | I95 | ) | shift I107 | token
+0253 | I107 | { | shift I7 | token
+0254 | I7 | TYPE | reduce p18: BlockList -> epsilon; goto I37 | syntax reduction; attributes propagate
+0255 | I37 | TYPE | shift I68 | token
+0256 | I68 | ID | shift I100 | token
+0257 | I100 | ; | reduce p9: ArrayDecl -> epsilon; goto I64 | syntax reduction; attributes propagate
+0258 | I64 | ; | shift I97 | token
+0259 | I37 | TYPE | reduce p7: Decl -> TYPE ID ArrayDecl ;; goto I71 | install_symbol; emit global ik d when scope is global
+0260 | I37 | TYPE | reduce p19: BlockItem -> Decl; goto I70 | syntax reduction; attributes propagate
+0261 | I7 | TYPE | reduce p17: BlockList -> BlockList BlockItem; goto I37 | syntax reduction; attributes propagate
+0262 | I37 | TYPE | shift I68 | token
+0263 | I68 | ID | shift I100 | token
+0264 | I100 | ; | reduce p9: ArrayDecl -> epsilon; goto I64 | syntax reduction; attributes propagate
+0265 | I64 | ; | shift I97 | token
+0266 | I37 | TYPE | reduce p7: Decl -> TYPE ID ArrayDecl ;; goto I71 | install_symbol; emit global ik d when scope is global
+0267 | I37 | TYPE | reduce p19: BlockItem -> Decl; goto I70 | syntax reduction; attributes propagate
+0268 | I7 | TYPE | reduce p17: BlockList -> BlockList BlockItem; goto I37 | syntax reduction; attributes propagate
+0269 | I37 | TYPE | shift I68 | token
+0270 | I68 | ID | shift I100 | token
+0271 | I100 | ; | reduce p9: ArrayDecl -> epsilon; goto I64 | syntax reduction; attributes propagate
+0272 | I64 | ; | shift I97 | token
+0273 | I37 | ID | reduce p7: Decl -> TYPE ID ArrayDecl ;; goto I71 | install_symbol; emit global ik d when scope is global
+0274 | I37 | ID | reduce p19: BlockItem -> Decl; goto I70 | syntax reduction; attributes propagate
+0275 | I7 | ID | reduce p17: BlockList -> BlockList BlockItem; goto I37 | syntax reduction; attributes propagate
+0276 | I37 | ID | shift I5 | token
+0277 | I5 | = | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0278 | I37 | = | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0279 | I25 | = | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0280 | I37 | = | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0281 | I37 | = | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0282 | I37 | = | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0283 | I37 | = | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0284 | I37 | = | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0285 | I37 | = | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0286 | I37 | = | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0287 | I37 | = | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0288 | I23 | = | shift I50 | token
+0289 | I50 | ID | shift I5 | token
+0290 | I5 | [ | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0291 | I50 | [ | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0292 | I25 | [ | shift I53 | token
+0293 | I53 | ID | shift I5 | token
+0294 | I5 | ] | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0295 | I53 | ] | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0296 | I25 | ] | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0297 | I53 | ] | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0298 | I53 | ] | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0299 | I53 | ] | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0300 | I53 | ] | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0301 | I53 | ] | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0302 | I53 | ] | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0303 | I53 | ] | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0304 | I53 | ] | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0305 | I23 | ] | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0306 | I53 | ] | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0307 | I53 | ] | reduce p32: Expr -> Assign; goto I85 | syntax reduction; attributes propagate
+0308 | I85 | ] | shift I102 | token
+0309 | I102 | ; | reduce p61: PostfixTail -> epsilon; goto I110 | emit array address/load or array-to-pointer decay
+0310 | I25 | ; | reduce p59: PostfixTail -> [ Expr ] PostfixTail; goto I54 | emit array address/load or array-to-pointer decay
+0311 | I50 | ; | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0312 | I50 | ; | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0313 | I50 | ; | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0314 | I50 | ; | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0315 | I50 | ; | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0316 | I50 | ; | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0317 | I50 | ; | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0318 | I50 | ; | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0319 | I23 | ; | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0320 | I50 | ; | reduce p33: Assign -> Or AssignTail; goto I82 | syntax reduction; attributes propagate
+0321 | I23 | ; | reduce p34: AssignTail -> = Assign; goto I51 | emit assignment to variable or M[address]
+0322 | I37 | ; | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0323 | I37 | ; | reduce p32: Expr -> Assign; goto I19 | syntax reduction; attributes propagate
+0324 | I19 | ; | shift I46 | token
+0325 | I37 | ID | reduce p24: Matched -> Expr ;; goto I21 | evaluate expression and keep side effects
+0326 | I37 | ID | reduce p21: Stmt -> Matched; goto I72 | syntax reduction; attributes propagate
+0327 | I37 | ID | reduce p20: BlockItem -> Stmt; goto I70 | syntax reduction; attributes propagate
+0328 | I7 | ID | reduce p17: BlockList -> BlockList BlockItem; goto I37 | syntax reduction; attributes propagate
+0329 | I37 | ID | shift I5 | token
+0330 | I5 | = | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0331 | I37 | = | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0332 | I25 | = | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0333 | I37 | = | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0334 | I37 | = | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0335 | I37 | = | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0336 | I37 | = | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0337 | I37 | = | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0338 | I37 | = | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0339 | I37 | = | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0340 | I37 | = | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0341 | I23 | = | shift I50 | token
+0342 | I50 | ID | shift I5 | token
+0343 | I5 | - | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0344 | I50 | - | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0345 | I25 | - | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0346 | I50 | - | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0347 | I50 | - | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0348 | I50 | - | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0349 | I50 | - | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0350 | I13 | - | shift I42 | token
+0351 | I42 | NUM | shift I6 | token
+0352 | I42 | ; | reduce p62: Primary -> NUM; goto I25 | syntax reduction; attributes propagate
+0353 | I25 | ; | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0354 | I42 | ; | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0355 | I42 | ; | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0356 | I42 | ; | reduce p54: Mul -> Unary; goto I75 | emit temp = left op right or short-circuit/control condition
+0357 | I50 | ; | reduce p50: Add -> Add - Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0358 | I50 | ; | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0359 | I50 | ; | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0360 | I50 | ; | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0361 | I50 | ; | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0362 | I23 | ; | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0363 | I50 | ; | reduce p33: Assign -> Or AssignTail; goto I82 | syntax reduction; attributes propagate
+0364 | I23 | ; | reduce p34: AssignTail -> = Assign; goto I51 | emit assignment to variable or M[address]
+0365 | I37 | ; | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0366 | I37 | ; | reduce p32: Expr -> Assign; goto I19 | syntax reduction; attributes propagate
+0367 | I19 | ; | shift I46 | token
+0368 | I37 | ID | reduce p24: Matched -> Expr ;; goto I21 | evaluate expression and keep side effects
+0369 | I37 | ID | reduce p21: Stmt -> Matched; goto I72 | syntax reduction; attributes propagate
+0370 | I37 | ID | reduce p20: BlockItem -> Stmt; goto I70 | syntax reduction; attributes propagate
+0371 | I7 | ID | reduce p17: BlockList -> BlockList BlockItem; goto I37 | syntax reduction; attributes propagate
+0372 | I37 | ID | shift I5 | token
+0373 | I5 | = | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0374 | I37 | = | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0375 | I25 | = | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0376 | I37 | = | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0377 | I37 | = | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0378 | I37 | = | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0379 | I37 | = | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0380 | I37 | = | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0381 | I37 | = | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0382 | I37 | = | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0383 | I37 | = | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0384 | I23 | = | shift I50 | token
+0385 | I50 | ID | shift I5 | token
+0386 | I5 | - | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0387 | I50 | - | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0388 | I25 | - | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0389 | I50 | - | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0390 | I50 | - | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0391 | I50 | - | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0392 | I50 | - | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0393 | I13 | - | shift I42 | token
+0394 | I42 | NUM | shift I6 | token
+0395 | I42 | ; | reduce p62: Primary -> NUM; goto I25 | syntax reduction; attributes propagate
+0396 | I25 | ; | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0397 | I42 | ; | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0398 | I42 | ; | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0399 | I42 | ; | reduce p54: Mul -> Unary; goto I75 | emit temp = left op right or short-circuit/control condition
+0400 | I50 | ; | reduce p50: Add -> Add - Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0401 | I50 | ; | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0402 | I50 | ; | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0403 | I50 | ; | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0404 | I50 | ; | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0405 | I23 | ; | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0406 | I50 | ; | reduce p33: Assign -> Or AssignTail; goto I82 | syntax reduction; attributes propagate
+0407 | I23 | ; | reduce p34: AssignTail -> = Assign; goto I51 | emit assignment to variable or M[address]
+0408 | I37 | ; | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0409 | I37 | ; | reduce p32: Expr -> Assign; goto I19 | syntax reduction; attributes propagate
+0410 | I19 | ; | shift I46 | token
+0411 | I37 | while | reduce p24: Matched -> Expr ;; goto I21 | evaluate expression and keep side effects
+0412 | I37 | while | reduce p21: Stmt -> Matched; goto I72 | syntax reduction; attributes propagate
+0413 | I37 | while | reduce p20: BlockItem -> Stmt; goto I70 | syntax reduction; attributes propagate
+0414 | I7 | while | reduce p17: BlockList -> BlockList BlockItem; goto I37 | syntax reduction; attributes propagate
+0415 | I37 | while | shift I33 | token
+0416 | I33 | ( | shift I61 | token
+0417 | I61 | ( | shift I9 | token
+0418 | I9 | ID | shift I5 | token
+0419 | I5 | = | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0420 | I9 | = | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0421 | I25 | = | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0422 | I9 | = | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0423 | I9 | = | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0424 | I9 | = | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0425 | I9 | = | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0426 | I9 | = | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0427 | I9 | = | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0428 | I9 | = | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0429 | I9 | = | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0430 | I23 | = | shift I50 | token
+0431 | I50 | ID | shift I5 | token
+0432 | I5 | + | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0433 | I50 | + | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0434 | I25 | + | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0435 | I50 | + | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0436 | I50 | + | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0437 | I50 | + | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0438 | I50 | + | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0439 | I13 | + | shift I41 | token
+0440 | I41 | NUM | shift I6 | token
+0441 | I41 | ) | reduce p62: Primary -> NUM; goto I25 | syntax reduction; attributes propagate
+0442 | I25 | ) | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0443 | I41 | ) | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0444 | I41 | ) | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0445 | I41 | ) | reduce p54: Mul -> Unary; goto I74 | emit temp = left op right or short-circuit/control condition
+0446 | I50 | ) | reduce p49: Add -> Add + Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0447 | I50 | ) | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0448 | I50 | ) | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0449 | I50 | ) | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0450 | I50 | ) | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0451 | I23 | ) | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0452 | I50 | ) | reduce p33: Assign -> Or AssignTail; goto I82 | syntax reduction; attributes propagate
+0453 | I23 | ) | reduce p34: AssignTail -> = Assign; goto I51 | emit assignment to variable or M[address]
+0454 | I9 | ) | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0455 | I9 | ) | reduce p32: Expr -> Assign; goto I38 | syntax reduction; attributes propagate
+0456 | I38 | ) | shift I73 | token
+0457 | I61 | < | reduce p64: Primary -> ( Expr ); goto I25 | syntax reduction; attributes propagate
+0458 | I25 | < | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0459 | I61 | < | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0460 | I61 | < | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0461 | I61 | < | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0462 | I61 | < | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0463 | I61 | < | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0464 | I26 | < | shift I55 | token
+0465 | I55 | ID | shift I5 | token
+0466 | I5 | ) | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0467 | I55 | ) | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0468 | I25 | ) | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0469 | I55 | ) | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0470 | I55 | ) | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0471 | I55 | ) | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0472 | I55 | ) | reduce p51: Add -> Mul; goto I86 | emit temp = left op right or short-circuit/control condition
+0473 | I61 | ) | reduce p44: Rel -> Rel < Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0474 | I61 | ) | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0475 | I61 | ) | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0476 | I61 | ) | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0477 | I23 | ) | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0478 | I61 | ) | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0479 | I61 | ) | reduce p32: Expr -> Assign; goto I92 | syntax reduction; attributes propagate
+0480 | I92 | ) | shift I104 | token
+0481 | I104 | { | shift I7 | token
+0482 | I7 | if | reduce p18: BlockList -> epsilon; goto I37 | syntax reduction; attributes propagate
+0483 | I37 | if | shift I31 | token
+0484 | I31 | ( | shift I59 | token
+0485 | I59 | ID | shift I5 | token
+0486 | I5 | [ | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0487 | I59 | [ | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0488 | I25 | [ | shift I53 | token
+0489 | I53 | ID | shift I5 | token
+0490 | I5 | ] | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0491 | I53 | ] | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0492 | I25 | ] | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0493 | I53 | ] | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0494 | I53 | ] | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0495 | I53 | ] | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0496 | I53 | ] | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0497 | I53 | ] | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0498 | I53 | ] | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0499 | I53 | ] | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0500 | I53 | ] | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0501 | I23 | ] | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0502 | I53 | ] | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0503 | I53 | ] | reduce p32: Expr -> Assign; goto I85 | syntax reduction; attributes propagate
+0504 | I85 | ] | shift I102 | token
+0505 | I102 | < | reduce p61: PostfixTail -> epsilon; goto I110 | emit array address/load or array-to-pointer decay
+0506 | I25 | < | reduce p59: PostfixTail -> [ Expr ] PostfixTail; goto I54 | emit array address/load or array-to-pointer decay
+0507 | I59 | < | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0508 | I59 | < | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0509 | I59 | < | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0510 | I59 | < | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0511 | I59 | < | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0512 | I26 | < | shift I55 | token
+0513 | I55 | ID | shift I5 | token
+0514 | I5 | ) | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0515 | I55 | ) | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0516 | I25 | ) | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0517 | I55 | ) | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0518 | I55 | ) | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0519 | I55 | ) | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0520 | I55 | ) | reduce p51: Add -> Mul; goto I86 | emit temp = left op right or short-circuit/control condition
+0521 | I59 | ) | reduce p44: Rel -> Rel < Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0522 | I59 | ) | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0523 | I59 | ) | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0524 | I59 | ) | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0525 | I23 | ) | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0526 | I59 | ) | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0527 | I59 | ) | reduce p32: Expr -> Assign; goto I90 | syntax reduction; attributes propagate
+0528 | I90 | ) | shift I103 | token
+0529 | I103 | { | shift I7 | token
+0530 | I7 | ID | reduce p18: BlockList -> epsilon; goto I37 | syntax reduction; attributes propagate
+0531 | I37 | ID | shift I5 | token
+0532 | I5 | = | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0533 | I37 | = | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0534 | I25 | = | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0535 | I37 | = | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0536 | I37 | = | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0537 | I37 | = | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0538 | I37 | = | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0539 | I37 | = | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0540 | I37 | = | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0541 | I37 | = | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0542 | I37 | = | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0543 | I23 | = | shift I50 | token
+0544 | I50 | ID | shift I5 | token
+0545 | I5 | + | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0546 | I50 | + | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0547 | I25 | + | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0548 | I50 | + | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0549 | I50 | + | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0550 | I50 | + | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0551 | I50 | + | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0552 | I13 | + | shift I41 | token
+0553 | I41 | NUM | shift I6 | token
+0554 | I41 | ; | reduce p62: Primary -> NUM; goto I25 | syntax reduction; attributes propagate
+0555 | I25 | ; | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0556 | I41 | ; | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0557 | I41 | ; | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0558 | I41 | ; | reduce p54: Mul -> Unary; goto I74 | emit temp = left op right or short-circuit/control condition
+0559 | I50 | ; | reduce p49: Add -> Add + Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0560 | I50 | ; | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0561 | I50 | ; | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0562 | I50 | ; | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0563 | I50 | ; | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0564 | I23 | ; | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0565 | I50 | ; | reduce p33: Assign -> Or AssignTail; goto I82 | syntax reduction; attributes propagate
+0566 | I23 | ; | reduce p34: AssignTail -> = Assign; goto I51 | emit assignment to variable or M[address]
+0567 | I37 | ; | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0568 | I37 | ; | reduce p32: Expr -> Assign; goto I19 | syntax reduction; attributes propagate
+0569 | I19 | ; | shift I46 | token
+0570 | I37 | ID | reduce p24: Matched -> Expr ;; goto I21 | evaluate expression and keep side effects
+0571 | I37 | ID | reduce p21: Stmt -> Matched; goto I72 | syntax reduction; attributes propagate
+0572 | I37 | ID | reduce p20: BlockItem -> Stmt; goto I70 | syntax reduction; attributes propagate
+0573 | I7 | ID | reduce p17: BlockList -> BlockList BlockItem; goto I37 | syntax reduction; attributes propagate
+0574 | I37 | ID | shift I5 | token
+0575 | I5 | ( | shift I35 | token
+0576 | I35 | ID | shift I5 | token
+0577 | I5 | [ | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0578 | I35 | [ | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0579 | I25 | [ | shift I53 | token
+0580 | I53 | ] | shift I84 | token
+0581 | I84 | , | reduce p61: PostfixTail -> epsilon; goto I101 | emit array address/load or array-to-pointer decay
+0582 | I25 | , | reduce p60: PostfixTail -> [ ] PostfixTail; goto I54 | emit array address/load or array-to-pointer decay
+0583 | I35 | , | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0584 | I35 | , | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0585 | I35 | , | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0586 | I35 | , | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0587 | I35 | , | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0588 | I35 | , | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0589 | I35 | , | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0590 | I35 | , | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0591 | I23 | , | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0592 | I35 | , | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0593 | I35 | , | reduce p32: Expr -> Assign; goto I67 | syntax reduction; attributes propagate
+0594 | I67 | , | shift I99 | token
+0595 | I99 | ID | shift I5 | token
+0596 | I5 | , | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0597 | I99 | , | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0598 | I25 | , | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0599 | I99 | , | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0600 | I99 | , | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0601 | I99 | , | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0602 | I99 | , | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0603 | I99 | , | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0604 | I99 | , | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0605 | I99 | , | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0606 | I99 | , | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0607 | I23 | , | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0608 | I99 | , | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0609 | I99 | , | reduce p32: Expr -> Assign; goto I67 | syntax reduction; attributes propagate
+0610 | I67 | , | shift I99 | token
+0611 | I99 | ID | shift I5 | token
+0612 | I5 | , | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0613 | I99 | , | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0614 | I25 | , | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0615 | I99 | , | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0616 | I99 | , | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0617 | I99 | , | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0618 | I99 | , | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0619 | I99 | , | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0620 | I99 | , | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0621 | I99 | , | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0622 | I99 | , | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0623 | I23 | , | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0624 | I99 | , | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0625 | I99 | , | reduce p32: Expr -> Assign; goto I67 | syntax reduction; attributes propagate
+0626 | I67 | , | shift I99 | token
+0627 | I99 | ) | reduce p70: ArgList -> Expr ,; goto I109 | syntax reduction; attributes propagate
+0628 | I99 | ) | reduce p69: ArgList -> Expr , ArgList; goto I109 | syntax reduction; attributes propagate
+0629 | I35 | ) | reduce p69: ArgList -> Expr , ArgList; goto I65 | syntax reduction; attributes propagate
+0630 | I35 | ) | reduce p67: ArgSeq -> ArgList; goto I66 | syntax reduction; attributes propagate
+0631 | I66 | ) | shift I98 | token
+0632 | I5 | ; | reduce p65: PrimaryTail -> ( ArgSeq ); goto I36 | emit PAR* and CALL for function invocation
+0633 | I37 | ; | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0634 | I25 | ; | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0635 | I37 | ; | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0636 | I37 | ; | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0637 | I37 | ; | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0638 | I37 | ; | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0639 | I37 | ; | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0640 | I37 | ; | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0641 | I37 | ; | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0642 | I37 | ; | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0643 | I23 | ; | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0644 | I37 | ; | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0645 | I37 | ; | reduce p32: Expr -> Assign; goto I19 | syntax reduction; attributes propagate
+0646 | I19 | ; | shift I46 | token
+0647 | I37 | } | reduce p24: Matched -> Expr ;; goto I21 | evaluate expression and keep side effects
+0648 | I37 | } | reduce p21: Stmt -> Matched; goto I72 | syntax reduction; attributes propagate
+0649 | I37 | } | reduce p20: BlockItem -> Stmt; goto I70 | syntax reduction; attributes propagate
+0650 | I7 | } | reduce p17: BlockList -> BlockList BlockItem; goto I37 | syntax reduction; attributes propagate
+0651 | I37 | } | shift I69 | token
+0652 | I103 | } | reduce p16: Block -> { BlockList }; goto I16 | syntax reduction; attributes propagate
+0653 | I103 | } | reduce p27: Matched -> Block; goto I111 | syntax reduction; attributes propagate
+0654 | I103 | } | reduce p21: Stmt -> Matched; goto I112 | syntax reduction; attributes propagate
+0655 | I37 | } | reduce p29: Unmatched -> if ( Expr ) Stmt; goto I30 | emit dangling-else-safe conditional control-flow
+0656 | I37 | } | reduce p22: Stmt -> Unmatched; goto I72 | syntax reduction; attributes propagate
+0657 | I37 | } | reduce p20: BlockItem -> Stmt; goto I70 | syntax reduction; attributes propagate
+0658 | I7 | } | reduce p17: BlockList -> BlockList BlockItem; goto I37 | syntax reduction; attributes propagate
+0659 | I37 | } | shift I69 | token
+0660 | I104 | ID | reduce p16: Block -> { BlockList }; goto I16 | syntax reduction; attributes propagate
+0661 | I104 | ID | reduce p27: Matched -> Block; goto I113 | syntax reduction; attributes propagate
+0662 | I37 | ID | reduce p25: Matched -> while ( Expr ) Matched; goto I21 | emit loop begin/body/end labels, IF and back GOTO
+0663 | I37 | ID | reduce p21: Stmt -> Matched; goto I72 | syntax reduction; attributes propagate
+0664 | I37 | ID | reduce p20: BlockItem -> Stmt; goto I70 | syntax reduction; attributes propagate
+0665 | I7 | ID | reduce p17: BlockList -> BlockList BlockItem; goto I37 | syntax reduction; attributes propagate
+0666 | I37 | ID | shift I5 | token
+0667 | I5 | ( | shift I35 | token
+0668 | I35 | ID | shift I5 | token
+0669 | I5 | [ | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0670 | I35 | [ | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0671 | I25 | [ | shift I53 | token
+0672 | I53 | ] | shift I84 | token
+0673 | I84 | , | reduce p61: PostfixTail -> epsilon; goto I101 | emit array address/load or array-to-pointer decay
+0674 | I25 | , | reduce p60: PostfixTail -> [ ] PostfixTail; goto I54 | emit array address/load or array-to-pointer decay
+0675 | I35 | , | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0676 | I35 | , | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0677 | I35 | , | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0678 | I35 | , | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0679 | I35 | , | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0680 | I35 | , | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0681 | I35 | , | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0682 | I35 | , | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0683 | I23 | , | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0684 | I35 | , | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0685 | I35 | , | reduce p32: Expr -> Assign; goto I67 | syntax reduction; attributes propagate
+0686 | I67 | , | shift I99 | token
+0687 | I99 | ID | shift I5 | token
+0688 | I5 | + | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0689 | I99 | + | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0690 | I25 | + | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0691 | I99 | + | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0692 | I99 | + | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0693 | I99 | + | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0694 | I99 | + | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0695 | I13 | + | shift I41 | token
+0696 | I41 | NUM | shift I6 | token
+0697 | I41 | , | reduce p62: Primary -> NUM; goto I25 | syntax reduction; attributes propagate
+0698 | I25 | , | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0699 | I41 | , | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0700 | I41 | , | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0701 | I41 | , | reduce p54: Mul -> Unary; goto I74 | emit temp = left op right or short-circuit/control condition
+0702 | I99 | , | reduce p49: Add -> Add + Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0703 | I99 | , | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0704 | I99 | , | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0705 | I99 | , | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0706 | I99 | , | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0707 | I23 | , | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0708 | I99 | , | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0709 | I99 | , | reduce p32: Expr -> Assign; goto I67 | syntax reduction; attributes propagate
+0710 | I67 | , | shift I99 | token
+0711 | I99 | ID | shift I5 | token
+0712 | I5 | , | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0713 | I99 | , | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0714 | I25 | , | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0715 | I99 | , | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0716 | I99 | , | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0717 | I99 | , | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0718 | I99 | , | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0719 | I99 | , | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0720 | I99 | , | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0721 | I99 | , | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0722 | I99 | , | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0723 | I23 | , | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0724 | I99 | , | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0725 | I99 | , | reduce p32: Expr -> Assign; goto I67 | syntax reduction; attributes propagate
+0726 | I67 | , | shift I99 | token
+0727 | I99 | ) | reduce p70: ArgList -> Expr ,; goto I109 | syntax reduction; attributes propagate
+0728 | I99 | ) | reduce p69: ArgList -> Expr , ArgList; goto I109 | syntax reduction; attributes propagate
+0729 | I35 | ) | reduce p69: ArgList -> Expr , ArgList; goto I65 | syntax reduction; attributes propagate
+0730 | I35 | ) | reduce p67: ArgSeq -> ArgList; goto I66 | syntax reduction; attributes propagate
+0731 | I66 | ) | shift I98 | token
+0732 | I5 | ; | reduce p65: PrimaryTail -> ( ArgSeq ); goto I36 | emit PAR* and CALL for function invocation
+0733 | I37 | ; | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0734 | I25 | ; | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0735 | I37 | ; | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0736 | I37 | ; | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0737 | I37 | ; | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0738 | I37 | ; | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0739 | I37 | ; | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0740 | I37 | ; | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0741 | I37 | ; | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0742 | I37 | ; | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0743 | I23 | ; | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0744 | I37 | ; | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0745 | I37 | ; | reduce p32: Expr -> Assign; goto I19 | syntax reduction; attributes propagate
+0746 | I19 | ; | shift I46 | token
+0747 | I37 | return | reduce p24: Matched -> Expr ;; goto I21 | evaluate expression and keep side effects
+0748 | I37 | return | reduce p21: Stmt -> Matched; goto I72 | syntax reduction; attributes propagate
+0749 | I37 | return | reduce p20: BlockItem -> Stmt; goto I70 | syntax reduction; attributes propagate
+0750 | I7 | return | reduce p17: BlockList -> BlockList BlockItem; goto I37 | syntax reduction; attributes propagate
+0751 | I37 | return | shift I32 | token
+0752 | I32 | ID | shift I5 | token
+0753 | I5 | + | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0754 | I32 | + | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0755 | I25 | + | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0756 | I32 | + | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0757 | I32 | + | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0758 | I32 | + | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0759 | I32 | + | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0760 | I13 | + | shift I41 | token
+0761 | I41 | NUM | shift I6 | token
+0762 | I41 | ; | reduce p62: Primary -> NUM; goto I25 | syntax reduction; attributes propagate
+0763 | I25 | ; | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0764 | I41 | ; | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0765 | I41 | ; | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0766 | I41 | ; | reduce p54: Mul -> Unary; goto I74 | emit temp = left op right or short-circuit/control condition
+0767 | I32 | ; | reduce p49: Add -> Add + Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0768 | I32 | ; | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0769 | I32 | ; | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0770 | I32 | ; | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0771 | I32 | ; | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0772 | I23 | ; | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0773 | I32 | ; | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0774 | I32 | ; | reduce p32: Expr -> Assign; goto I60 | syntax reduction; attributes propagate
+0775 | I60 | ; | shift I91 | token
+0776 | I37 | } | reduce p26: Matched -> return Expr ;; goto I21 | emit RETURN place(Expr)
+0777 | I37 | } | reduce p21: Stmt -> Matched; goto I72 | syntax reduction; attributes propagate
+0778 | I37 | } | reduce p20: BlockItem -> Stmt; goto I70 | syntax reduction; attributes propagate
+0779 | I7 | } | reduce p17: BlockList -> BlockList BlockItem; goto I37 | syntax reduction; attributes propagate
+0780 | I37 | } | shift I69 | token
+0781 | I107 | TYPE | reduce p16: Block -> { BlockList }; goto I117 | syntax reduction; attributes propagate
+0782 | I3 | TYPE | reduce p10: Func -> TYPE ID ( ParamSeq ) Block; goto I20 | enter_function; bind params; emit LABEL; close scope
+0783 | I3 | TYPE | reduce p5: TopItem -> Func; goto I28 | syntax reduction; attributes propagate
+0784 | I1 | TYPE | reduce p2: TopList -> TopList TopItem; goto I3 | syntax reduction; attributes propagate
+0785 | I3 | TYPE | shift I4 | token
+0786 | I4 | ID | shift I34 | token
+0787 | I34 | ( | shift I62 | token
+0788 | I62 | TYPE | shift I93 | token
+0789 | I93 | ID | shift I105 | token
+0790 | I105 | [ | shift I115 | token
+0791 | I115 | ] | shift I119 | token
+0792 | I105 | ; | reduce p14: ParamArray -> [ ]; goto I116 | syntax reduction; attributes propagate
+0793 | I116 | ; | shift I120 | token
+0794 | I62 | TYPE | reduce p13: Param -> TYPE ID ParamArray ;; goto I94 | append formal parameter to current function signature
+0795 | I94 | TYPE | shift I93 | token
+0796 | I93 | ID | shift I105 | token
+0797 | I105 | ; | reduce p15: ParamArray -> epsilon; goto I116 | syntax reduction; attributes propagate
+0798 | I116 | ; | shift I120 | token
+0799 | I94 | TYPE | reduce p13: Param -> TYPE ID ParamArray ;; goto I94 | append formal parameter to current function signature
+0800 | I94 | TYPE | shift I93 | token
+0801 | I93 | ID | shift I105 | token
+0802 | I105 | ; | reduce p15: ParamArray -> epsilon; goto I116 | syntax reduction; attributes propagate
+0803 | I116 | ; | shift I120 | token
+0804 | I94 | ) | reduce p13: Param -> TYPE ID ParamArray ;; goto I94 | append formal parameter to current function signature
+0805 | I94 | ) | reduce p12: ParamSeq -> epsilon; goto I106 | syntax reduction; attributes propagate
+0806 | I94 | ) | reduce p11: ParamSeq -> Param ParamSeq; goto I106 | syntax reduction; attributes propagate
+0807 | I94 | ) | reduce p11: ParamSeq -> Param ParamSeq; goto I106 | syntax reduction; attributes propagate
+0808 | I62 | ) | reduce p11: ParamSeq -> Param ParamSeq; goto I95 | syntax reduction; attributes propagate
+0809 | I95 | ) | shift I107 | token
+0810 | I107 | { | shift I7 | token
+0811 | I7 | TYPE | reduce p18: BlockList -> epsilon; goto I37 | syntax reduction; attributes propagate
+0812 | I37 | TYPE | shift I68 | token
+0813 | I68 | ID | shift I100 | token
+0814 | I100 | ; | reduce p9: ArrayDecl -> epsilon; goto I64 | syntax reduction; attributes propagate
+0815 | I64 | ; | shift I97 | token
+0816 | I37 | if | reduce p7: Decl -> TYPE ID ArrayDecl ;; goto I71 | install_symbol; emit global ik d when scope is global
+0817 | I37 | if | reduce p19: BlockItem -> Decl; goto I70 | syntax reduction; attributes propagate
+0818 | I7 | if | reduce p17: BlockList -> BlockList BlockItem; goto I37 | syntax reduction; attributes propagate
+0819 | I37 | if | shift I31 | token
+0820 | I31 | ( | shift I59 | token
+0821 | I59 | ID | shift I5 | token
+0822 | I5 | < | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0823 | I59 | < | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0824 | I25 | < | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0825 | I59 | < | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0826 | I59 | < | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0827 | I59 | < | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0828 | I59 | < | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0829 | I59 | < | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0830 | I26 | < | shift I55 | token
+0831 | I55 | ID | shift I5 | token
+0832 | I5 | ) | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0833 | I55 | ) | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0834 | I25 | ) | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0835 | I55 | ) | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0836 | I55 | ) | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0837 | I55 | ) | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0838 | I55 | ) | reduce p51: Add -> Mul; goto I86 | emit temp = left op right or short-circuit/control condition
+0839 | I59 | ) | reduce p44: Rel -> Rel < Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0840 | I59 | ) | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0841 | I59 | ) | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0842 | I59 | ) | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0843 | I23 | ) | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0844 | I59 | ) | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0845 | I59 | ) | reduce p32: Expr -> Assign; goto I90 | syntax reduction; attributes propagate
+0846 | I90 | ) | shift I103 | token
+0847 | I103 | { | shift I7 | token
+0848 | I7 | ID | reduce p18: BlockList -> epsilon; goto I37 | syntax reduction; attributes propagate
+0849 | I37 | ID | shift I5 | token
+0850 | I5 | = | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0851 | I37 | = | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0852 | I25 | = | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0853 | I37 | = | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0854 | I37 | = | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0855 | I37 | = | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0856 | I37 | = | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0857 | I37 | = | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0858 | I37 | = | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0859 | I37 | = | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0860 | I37 | = | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0861 | I23 | = | shift I50 | token
+0862 | I50 | ID | shift I5 | token
+0863 | I5 | ( | shift I35 | token
+0864 | I35 | ID | shift I5 | token
+0865 | I5 | , | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0866 | I35 | , | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0867 | I25 | , | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0868 | I35 | , | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0869 | I35 | , | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0870 | I35 | , | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0871 | I35 | , | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0872 | I35 | , | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0873 | I35 | , | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0874 | I35 | , | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0875 | I35 | , | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0876 | I23 | , | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0877 | I35 | , | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0878 | I35 | , | reduce p32: Expr -> Assign; goto I67 | syntax reduction; attributes propagate
+0879 | I67 | , | shift I99 | token
+0880 | I99 | ID | shift I5 | token
+0881 | I5 | , | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0882 | I99 | , | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0883 | I25 | , | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0884 | I99 | , | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0885 | I99 | , | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0886 | I99 | , | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0887 | I99 | , | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0888 | I99 | , | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0889 | I99 | , | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0890 | I99 | , | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0891 | I99 | , | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0892 | I23 | , | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0893 | I99 | , | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0894 | I99 | , | reduce p32: Expr -> Assign; goto I67 | syntax reduction; attributes propagate
+0895 | I67 | , | shift I99 | token
+0896 | I99 | ID | shift I5 | token
+0897 | I5 | , | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0898 | I99 | , | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0899 | I25 | , | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0900 | I99 | , | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0901 | I99 | , | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0902 | I99 | , | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0903 | I99 | , | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0904 | I99 | , | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0905 | I99 | , | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0906 | I99 | , | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0907 | I99 | , | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0908 | I23 | , | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0909 | I99 | , | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0910 | I99 | , | reduce p32: Expr -> Assign; goto I67 | syntax reduction; attributes propagate
+0911 | I67 | , | shift I99 | token
+0912 | I99 | ) | reduce p70: ArgList -> Expr ,; goto I109 | syntax reduction; attributes propagate
+0913 | I99 | ) | reduce p69: ArgList -> Expr , ArgList; goto I109 | syntax reduction; attributes propagate
+0914 | I35 | ) | reduce p69: ArgList -> Expr , ArgList; goto I65 | syntax reduction; attributes propagate
+0915 | I35 | ) | reduce p67: ArgSeq -> ArgList; goto I66 | syntax reduction; attributes propagate
+0916 | I66 | ) | shift I98 | token
+0917 | I5 | ; | reduce p65: PrimaryTail -> ( ArgSeq ); goto I36 | emit PAR* and CALL for function invocation
+0918 | I50 | ; | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0919 | I25 | ; | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0920 | I50 | ; | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0921 | I50 | ; | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0922 | I50 | ; | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0923 | I50 | ; | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0924 | I50 | ; | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0925 | I50 | ; | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0926 | I50 | ; | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0927 | I50 | ; | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0928 | I23 | ; | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0929 | I50 | ; | reduce p33: Assign -> Or AssignTail; goto I82 | syntax reduction; attributes propagate
+0930 | I23 | ; | reduce p34: AssignTail -> = Assign; goto I51 | emit assignment to variable or M[address]
+0931 | I37 | ; | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0932 | I37 | ; | reduce p32: Expr -> Assign; goto I19 | syntax reduction; attributes propagate
+0933 | I19 | ; | shift I46 | token
+0934 | I37 | ID | reduce p24: Matched -> Expr ;; goto I21 | evaluate expression and keep side effects
+0935 | I37 | ID | reduce p21: Stmt -> Matched; goto I72 | syntax reduction; attributes propagate
+0936 | I37 | ID | reduce p20: BlockItem -> Stmt; goto I70 | syntax reduction; attributes propagate
+0937 | I7 | ID | reduce p17: BlockList -> BlockList BlockItem; goto I37 | syntax reduction; attributes propagate
+0938 | I37 | ID | shift I5 | token
+0939 | I5 | ( | shift I35 | token
+0940 | I35 | ID | shift I5 | token
+0941 | I5 | , | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0942 | I35 | , | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0943 | I25 | , | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0944 | I35 | , | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0945 | I35 | , | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0946 | I35 | , | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0947 | I35 | , | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0948 | I35 | , | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0949 | I35 | , | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0950 | I35 | , | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0951 | I35 | , | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0952 | I23 | , | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0953 | I35 | , | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0954 | I35 | , | reduce p32: Expr -> Assign; goto I67 | syntax reduction; attributes propagate
+0955 | I67 | , | shift I99 | token
+0956 | I99 | ID | shift I5 | token
+0957 | I5 | , | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0958 | I99 | , | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0959 | I25 | , | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0960 | I99 | , | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0961 | I99 | , | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0962 | I99 | , | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0963 | I99 | , | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0964 | I99 | , | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0965 | I99 | , | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0966 | I99 | , | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0967 | I99 | , | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0968 | I23 | , | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0969 | I99 | , | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0970 | I99 | , | reduce p32: Expr -> Assign; goto I67 | syntax reduction; attributes propagate
+0971 | I67 | , | shift I99 | token
+0972 | I99 | ID | shift I5 | token
+0973 | I5 | - | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+0974 | I99 | - | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+0975 | I25 | - | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0976 | I99 | - | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0977 | I99 | - | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0978 | I99 | - | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+0979 | I99 | - | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0980 | I13 | - | shift I42 | token
+0981 | I42 | NUM | shift I6 | token
+0982 | I42 | , | reduce p62: Primary -> NUM; goto I25 | syntax reduction; attributes propagate
+0983 | I25 | , | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+0984 | I42 | , | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+0985 | I42 | , | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+0986 | I42 | , | reduce p54: Mul -> Unary; goto I75 | emit temp = left op right or short-circuit/control condition
+0987 | I99 | , | reduce p50: Add -> Add - Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+0988 | I99 | , | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+0989 | I99 | , | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+0990 | I99 | , | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+0991 | I99 | , | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+0992 | I23 | , | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+0993 | I99 | , | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+0994 | I99 | , | reduce p32: Expr -> Assign; goto I67 | syntax reduction; attributes propagate
+0995 | I67 | , | shift I99 | token
+0996 | I99 | ) | reduce p70: ArgList -> Expr ,; goto I109 | syntax reduction; attributes propagate
+0997 | I99 | ) | reduce p69: ArgList -> Expr , ArgList; goto I109 | syntax reduction; attributes propagate
+0998 | I35 | ) | reduce p69: ArgList -> Expr , ArgList; goto I65 | syntax reduction; attributes propagate
+0999 | I35 | ) | reduce p67: ArgSeq -> ArgList; goto I66 | syntax reduction; attributes propagate
+1000 | I66 | ) | shift I98 | token
+1001 | I5 | ; | reduce p65: PrimaryTail -> ( ArgSeq ); goto I36 | emit PAR* and CALL for function invocation
+1002 | I37 | ; | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+1003 | I25 | ; | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+1004 | I37 | ; | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+1005 | I37 | ; | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+1006 | I37 | ; | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+1007 | I37 | ; | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+1008 | I37 | ; | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+1009 | I37 | ; | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+1010 | I37 | ; | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+1011 | I37 | ; | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+1012 | I23 | ; | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+1013 | I37 | ; | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+1014 | I37 | ; | reduce p32: Expr -> Assign; goto I19 | syntax reduction; attributes propagate
+1015 | I19 | ; | shift I46 | token
+1016 | I37 | ID | reduce p24: Matched -> Expr ;; goto I21 | evaluate expression and keep side effects
+1017 | I37 | ID | reduce p21: Stmt -> Matched; goto I72 | syntax reduction; attributes propagate
+1018 | I37 | ID | reduce p20: BlockItem -> Stmt; goto I70 | syntax reduction; attributes propagate
+1019 | I7 | ID | reduce p17: BlockList -> BlockList BlockItem; goto I37 | syntax reduction; attributes propagate
+1020 | I37 | ID | shift I5 | token
+1021 | I5 | ( | shift I35 | token
+1022 | I35 | ID | shift I5 | token
+1023 | I5 | , | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+1024 | I35 | , | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+1025 | I25 | , | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+1026 | I35 | , | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+1027 | I35 | , | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+1028 | I35 | , | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+1029 | I35 | , | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+1030 | I35 | , | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+1031 | I35 | , | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+1032 | I35 | , | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+1033 | I35 | , | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+1034 | I23 | , | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+1035 | I35 | , | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+1036 | I35 | , | reduce p32: Expr -> Assign; goto I67 | syntax reduction; attributes propagate
+1037 | I67 | , | shift I99 | token
+1038 | I99 | ID | shift I5 | token
+1039 | I5 | + | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+1040 | I99 | + | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+1041 | I25 | + | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+1042 | I99 | + | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+1043 | I99 | + | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+1044 | I99 | + | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+1045 | I99 | + | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+1046 | I13 | + | shift I41 | token
+1047 | I41 | NUM | shift I6 | token
+1048 | I41 | , | reduce p62: Primary -> NUM; goto I25 | syntax reduction; attributes propagate
+1049 | I25 | , | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+1050 | I41 | , | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+1051 | I41 | , | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+1052 | I41 | , | reduce p54: Mul -> Unary; goto I74 | emit temp = left op right or short-circuit/control condition
+1053 | I99 | , | reduce p49: Add -> Add + Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+1054 | I99 | , | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+1055 | I99 | , | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+1056 | I99 | , | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+1057 | I99 | , | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+1058 | I23 | , | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+1059 | I99 | , | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+1060 | I99 | , | reduce p32: Expr -> Assign; goto I67 | syntax reduction; attributes propagate
+1061 | I67 | , | shift I99 | token
+1062 | I99 | ID | shift I5 | token
+1063 | I5 | , | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+1064 | I99 | , | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+1065 | I25 | , | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+1066 | I99 | , | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+1067 | I99 | , | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+1068 | I99 | , | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+1069 | I99 | , | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+1070 | I99 | , | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+1071 | I99 | , | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+1072 | I99 | , | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+1073 | I99 | , | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+1074 | I23 | , | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+1075 | I99 | , | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+1076 | I99 | , | reduce p32: Expr -> Assign; goto I67 | syntax reduction; attributes propagate
+1077 | I67 | , | shift I99 | token
+1078 | I99 | ) | reduce p70: ArgList -> Expr ,; goto I109 | syntax reduction; attributes propagate
+1079 | I99 | ) | reduce p69: ArgList -> Expr , ArgList; goto I109 | syntax reduction; attributes propagate
+1080 | I35 | ) | reduce p69: ArgList -> Expr , ArgList; goto I65 | syntax reduction; attributes propagate
+1081 | I35 | ) | reduce p67: ArgSeq -> ArgList; goto I66 | syntax reduction; attributes propagate
+1082 | I66 | ) | shift I98 | token
+1083 | I5 | ; | reduce p65: PrimaryTail -> ( ArgSeq ); goto I36 | emit PAR* and CALL for function invocation
+1084 | I37 | ; | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+1085 | I25 | ; | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+1086 | I37 | ; | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+1087 | I37 | ; | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+1088 | I37 | ; | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+1089 | I37 | ; | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+1090 | I37 | ; | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+1091 | I37 | ; | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+1092 | I37 | ; | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+1093 | I37 | ; | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+1094 | I23 | ; | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+1095 | I37 | ; | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+1096 | I37 | ; | reduce p32: Expr -> Assign; goto I19 | syntax reduction; attributes propagate
+1097 | I19 | ; | shift I46 | token
+1098 | I37 | } | reduce p24: Matched -> Expr ;; goto I21 | evaluate expression and keep side effects
+1099 | I37 | } | reduce p21: Stmt -> Matched; goto I72 | syntax reduction; attributes propagate
+1100 | I37 | } | reduce p20: BlockItem -> Stmt; goto I70 | syntax reduction; attributes propagate
+1101 | I7 | } | reduce p17: BlockList -> BlockList BlockItem; goto I37 | syntax reduction; attributes propagate
+1102 | I37 | } | shift I69 | token
+1103 | I103 | } | reduce p16: Block -> { BlockList }; goto I16 | syntax reduction; attributes propagate
+1104 | I103 | } | reduce p27: Matched -> Block; goto I111 | syntax reduction; attributes propagate
+1105 | I103 | } | reduce p21: Stmt -> Matched; goto I112 | syntax reduction; attributes propagate
+1106 | I37 | } | reduce p29: Unmatched -> if ( Expr ) Stmt; goto I30 | emit dangling-else-safe conditional control-flow
+1107 | I37 | } | reduce p22: Stmt -> Unmatched; goto I72 | syntax reduction; attributes propagate
+1108 | I37 | } | reduce p20: BlockItem -> Stmt; goto I70 | syntax reduction; attributes propagate
+1109 | I7 | } | reduce p17: BlockList -> BlockList BlockItem; goto I37 | syntax reduction; attributes propagate
+1110 | I37 | } | shift I69 | token
+1111 | I107 | ID | reduce p16: Block -> { BlockList }; goto I117 | syntax reduction; attributes propagate
+1112 | I3 | ID | reduce p10: Func -> TYPE ID ( ParamSeq ) Block; goto I20 | enter_function; bind params; emit LABEL; close scope
+1113 | I3 | ID | reduce p5: TopItem -> Func; goto I28 | syntax reduction; attributes propagate
+1114 | I1 | ID | reduce p2: TopList -> TopList TopItem; goto I3 | syntax reduction; attributes propagate
+1115 | I3 | ID | shift I5 | token
+1116 | I5 | ( | shift I35 | token
+1117 | I35 | ID | shift I5 | token
+1118 | I5 | [ | reduce p66: PrimaryTail -> epsilon; goto I36 | emit PAR* and CALL for function invocation
+1119 | I35 | [ | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+1120 | I25 | [ | shift I53 | token
+1121 | I53 | ] | shift I84 | token
+1122 | I84 | , | reduce p61: PostfixTail -> epsilon; goto I101 | emit array address/load or array-to-pointer decay
+1123 | I25 | , | reduce p60: PostfixTail -> [ ] PostfixTail; goto I54 | emit array address/load or array-to-pointer decay
+1124 | I35 | , | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+1125 | I35 | , | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+1126 | I35 | , | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+1127 | I35 | , | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+1128 | I35 | , | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+1129 | I35 | , | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+1130 | I35 | , | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+1131 | I35 | , | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+1132 | I23 | , | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+1133 | I35 | , | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+1134 | I35 | , | reduce p32: Expr -> Assign; goto I67 | syntax reduction; attributes propagate
+1135 | I67 | , | shift I99 | token
+1136 | I99 | NUM | shift I6 | token
+1137 | I99 | , | reduce p62: Primary -> NUM; goto I25 | syntax reduction; attributes propagate
+1138 | I25 | , | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+1139 | I99 | , | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+1140 | I99 | , | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+1141 | I99 | , | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+1142 | I99 | , | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+1143 | I99 | , | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+1144 | I99 | , | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+1145 | I99 | , | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+1146 | I99 | , | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+1147 | I23 | , | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+1148 | I99 | , | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+1149 | I99 | , | reduce p32: Expr -> Assign; goto I67 | syntax reduction; attributes propagate
+1150 | I67 | , | shift I99 | token
+1151 | I99 | NUM | shift I6 | token
+1152 | I99 | , | reduce p62: Primary -> NUM; goto I25 | syntax reduction; attributes propagate
+1153 | I25 | , | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+1154 | I99 | , | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+1155 | I99 | , | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+1156 | I99 | , | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+1157 | I99 | , | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+1158 | I99 | , | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+1159 | I99 | , | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+1160 | I99 | , | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+1161 | I99 | , | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+1162 | I23 | , | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+1163 | I99 | , | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+1164 | I99 | , | reduce p32: Expr -> Assign; goto I67 | syntax reduction; attributes propagate
+1165 | I67 | , | shift I99 | token
+1166 | I99 | ) | reduce p70: ArgList -> Expr ,; goto I109 | syntax reduction; attributes propagate
+1167 | I99 | ) | reduce p69: ArgList -> Expr , ArgList; goto I109 | syntax reduction; attributes propagate
+1168 | I35 | ) | reduce p69: ArgList -> Expr , ArgList; goto I65 | syntax reduction; attributes propagate
+1169 | I35 | ) | reduce p67: ArgSeq -> ArgList; goto I66 | syntax reduction; attributes propagate
+1170 | I66 | ) | shift I98 | token
+1171 | I5 | ; | reduce p65: PrimaryTail -> ( ArgSeq ); goto I36 | emit PAR* and CALL for function invocation
+1172 | I3 | ; | reduce p63: Primary -> ID PrimaryTail; goto I25 | syntax reduction; attributes propagate
+1173 | I25 | ; | reduce p61: PostfixTail -> epsilon; goto I54 | emit array address/load or array-to-pointer decay
+1174 | I3 | ; | reduce p58: Postfix -> Primary PostfixTail; goto I24 | syntax reduction; attributes propagate
+1175 | I3 | ; | reduce p57: Unary -> Postfix; goto I29 | emit unary arithmetic/logical action
+1176 | I3 | ; | reduce p54: Mul -> Unary; goto I22 | emit temp = left op right or short-circuit/control condition
+1177 | I3 | ; | reduce p51: Add -> Mul; goto I13 | emit temp = left op right or short-circuit/control condition
+1178 | I3 | ; | reduce p48: Rel -> Add; goto I26 | emit temp = left op right or short-circuit/control condition
+1179 | I3 | ; | reduce p43: Eq -> Rel; goto I18 | emit temp = left op right or short-circuit/control condition
+1180 | I3 | ; | reduce p40: And -> Eq; goto I14 | emit temp = left op right or short-circuit/control condition
+1181 | I3 | ; | reduce p38: Or -> And; goto I23 | emit temp = left op right or short-circuit/control condition
+1182 | I23 | ; | reduce p36: AssignTail -> epsilon; goto I51 | emit assignment to variable or M[address]
+1183 | I3 | ; | reduce p33: Assign -> Or AssignTail; goto I15 | syntax reduction; attributes propagate
+1184 | I3 | ; | reduce p32: Expr -> Assign; goto I19 | syntax reduction; attributes propagate
+1185 | I19 | ; | shift I46 | token
+1186 | I3 | } | reduce p24: Matched -> Expr ;; goto I21 | evaluate expression and keep side effects
+1187 | I3 | } | reduce p21: Stmt -> Matched; goto I27 | syntax reduction; attributes propagate
+1188 | I3 | } | reduce p6: TopItem -> Stmt; goto I28 | syntax reduction; attributes propagate
+1189 | I1 | } | reduce p2: TopList -> TopList TopItem; goto I3 | syntax reduction; attributes propagate
+1190 | I3 | } | shift I8 | token
+1191 | I0 | $ | reduce p1: Program -> { TopList }; goto I2 | syntax reduction; attributes propagate
+1192 | I2 | $ | ACCEPT | full QL source accepted

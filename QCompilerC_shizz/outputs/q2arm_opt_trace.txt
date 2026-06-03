@@ -1,0 +1,303 @@
+Q2ARM template matching trace
+This file records concrete QTAC instruction(s), matched Q2ARM template, and emitted ARM64.
+
+[swap] <T_LDR2_FUSED>
+  QTAC: t0 = arr + i; t1 = M[t0];
+  note: sigma-DFA combines address add and memory load
+  ARM:
+        ldr x10, [sp, #0]
+        ldr x11, [sp, #8]
+        ldr x9, [x10, x11, lsl #3]
+        str x9, [sp, #32]
+
+[swap] <T_MOVE>
+  QTAC: temp = t1;
+  ARM:
+        ldr x9, [sp, #32]
+        str x9, [sp, #72]
+
+[swap] <T_LDR2_FUSED>
+  QTAC: t2 = arr + j; t3 = M[t2];
+  note: sigma-DFA combines address add and memory load
+  ARM:
+        ldr x10, [sp, #0]
+        ldr x11, [sp, #16]
+        ldr x9, [x10, x11, lsl #3]
+        str x9, [sp, #48]
+
+[swap] <T_STR2_FUSED>
+  QTAC: t4 = arr + i; M[t4] = t3;
+  note: sigma-DFA combines address add and memory store
+  ARM:
+        ldr x10, [sp, #0]
+        ldr x11, [sp, #8]
+        ldr x9, [sp, #48]
+        str x9, [x10, x11, lsl #3]
+
+[swap] <T_STR2_FUSED>
+  QTAC: t5 = arr + j; M[t5] = temp;
+  note: sigma-DFA combines address add and memory store
+  ARM:
+        ldr x10, [sp, #0]
+        ldr x11, [sp, #16]
+        ldr x9, [sp, #72]
+        str x9, [x10, x11, lsl #3]
+
+[swap] <T_RETURN>
+  QTAC: RETURN 0;
+  ARM:
+        mov x0, #0
+        b .L_swap_exit
+
+[partition] <T_LDR2_FUSED>
+  QTAC: t6 = arr + high; t7 = M[t6];
+  note: sigma-DFA combines address add and memory load
+  ARM:
+        ldr x10, [x29, #-8]
+        ldr x11, [x29, #-16]
+        ldr x9, [x10, x11, lsl #3]
+        str x9, [x29, #-128]
+
+[partition] <T_MOVE>
+  QTAC: pivot = t7;
+  ARM:
+        ldr x9, [x29, #-128]
+        str x9, [x29, #-48]
+
+[partition] <T_AOP_OR_ADDR>
+  QTAC: t8 = low - 1;
+  ARM:
+        ldr x10, [x29, #-40]
+        mov x11, #1
+        sub x9, x10, x11
+        str x9, [x29, #-136]
+
+[partition] <T_MOVE>
+  QTAC: i = t8;
+  ARM:
+        ldr x9, [x29, #-136]
+        str x9, [x29, #-24]
+
+[partition] <T_AOP_OR_ADDR>
+  QTAC: t9 = low - 1;
+  ARM:
+        ldr x10, [x29, #-40]
+        mov x11, #1
+        sub x9, x10, x11
+        str x9, [x29, #-144]
+
+[partition] <T_MOVE>
+  QTAC: j = t9;
+  ARM:
+        ldr x9, [x29, #-144]
+        str x9, [x29, #-32]
+
+[partition] <T_LABEL>
+  QTAC: LABEL l0;
+  ARM:
+    l0:
+
+[partition] <T_AOP_OR_ADDR>
+  QTAC: t10 = j + 1;
+  ARM:
+        ldr x10, [x29, #-32]
+        mov x11, #1
+        add x9, x10, x11
+        str x9, [x29, #-56]
+
+[partition] <T_MOVE>
+  QTAC: j = t10;
+  ARM:
+        ldr x9, [x29, #-56]
+        str x9, [x29, #-32]
+
+[partition] <T_IF>
+  QTAC: IF t10 < high THEN l1 ELSE l2;
+  ARM:
+        ldr x9, [x29, #-56]
+        ldr x10, [x29, #-16]
+        cmp x9, x10
+        b.lt l1
+        b l2
+
+[partition] <T_LABEL>
+  QTAC: LABEL l1;
+  ARM:
+    l1:
+
+[partition] <T_LDR2_FUSED>
+  QTAC: t11 = arr + j; t12 = M[t11];
+  note: sigma-DFA combines address add and memory load
+  ARM:
+        ldr x10, [x29, #-8]
+        ldr x11, [x29, #-32]
+        ldr x9, [x10, x11, lsl #3]
+        str x9, [x29, #-72]
+
+[partition] <T_IF>
+  QTAC: IF t12 < pivot THEN l3 ELSE l4;
+  ARM:
+        ldr x9, [x29, #-72]
+        ldr x10, [x29, #-48]
+        cmp x9, x10
+        b.lt l3
+        b l4
+
+[partition] <T_LABEL>
+  QTAC: LABEL l3;
+  ARM:
+    l3:
+
+[partition] <T_AOP_OR_ADDR>
+  QTAC: t13 = i + 1;
+  ARM:
+        ldr x10, [x29, #-24]
+        mov x11, #1
+        add x9, x10, x11
+        str x9, [x29, #-80]
+
+[partition] <T_MOVE>
+  QTAC: i = t13;
+  ARM:
+        ldr x9, [x29, #-80]
+        str x9, [x29, #-24]
+
+[partition] <T_PAR_CALL>
+  QTAC: PAR arr; PAR t13; PAR j; t14 = CALL swap, 3;
+  ARM:
+        ldr x0, [x29, #-8]
+        ldr x1, [x29, #-80]
+        ldr x2, [x29, #-32]
+        bl swap
+        str x0, [x29, #-88]
+
+[partition] <T_LABEL>
+  QTAC: LABEL l4;
+  ARM:
+    l4:
+
+[partition] <T_GOTO>
+  QTAC: GOTO l0;
+  ARM:
+        b l0
+
+[partition] <T_LABEL>
+  QTAC: LABEL l2;
+  ARM:
+    l2:
+
+[partition] <T_AOP_OR_ADDR>
+  QTAC: t15 = i + 1;
+  ARM:
+        ldr x10, [x29, #-24]
+        mov x11, #1
+        add x9, x10, x11
+        str x9, [x29, #-96]
+
+[partition] <T_PAR_CALL>
+  QTAC: PAR arr; PAR t15; PAR high; t16 = CALL swap, 3;
+  ARM:
+        ldr x0, [x29, #-8]
+        ldr x1, [x29, #-96]
+        ldr x2, [x29, #-16]
+        bl swap
+        str x0, [x29, #-104]
+
+[partition] <T_AOP_OR_ADDR>
+  QTAC: t17 = i + 1;
+  ARM:
+        ldr x10, [x29, #-24]
+        mov x11, #1
+        add x9, x10, x11
+        str x9, [x29, #-112]
+
+[partition] <T_RETURN>
+  QTAC: RETURN t17;
+  ARM:
+        ldr x0, [x29, #-112]
+        b .L_partition_exit
+
+[qsort] <T_IF>
+  QTAC: IF low < high THEN l6 ELSE l7;
+  ARM:
+        ldr x9, [x29, #-24]
+        ldr x10, [x29, #-16]
+        cmp x9, x10
+        b.lt l6
+        b l7
+
+[qsort] <T_LABEL>
+  QTAC: LABEL l6;
+  ARM:
+    l6:
+
+[qsort] <T_PAR_CALL>
+  QTAC: PAR arr; PAR low; PAR high; t18 = CALL partition, 3;
+  ARM:
+        ldr x0, [x29, #-8]
+        ldr x1, [x29, #-24]
+        ldr x2, [x29, #-16]
+        bl partition
+        str x0, [x29, #-40]
+
+[qsort] <T_MOVE>
+  QTAC: p = t18;
+  ARM:
+        ldr x9, [x29, #-40]
+        str x9, [x29, #-32]
+
+[qsort] <T_AOP_OR_ADDR>
+  QTAC: t19 = t18 - 1;
+  ARM:
+        ldr x10, [x29, #-40]
+        mov x11, #1
+        sub x9, x10, x11
+        str x9, [x29, #-48]
+
+[qsort] <T_PAR_CALL>
+  QTAC: PAR arr; PAR low; PAR t19; t20 = CALL qsort, 3;
+  ARM:
+        ldr x0, [x29, #-8]
+        ldr x1, [x29, #-24]
+        ldr x2, [x29, #-48]
+        bl qsort
+        str x0, [x29, #-56]
+
+[qsort] <T_AOP_OR_ADDR>
+  QTAC: t21 = p + 1;
+  ARM:
+        ldr x10, [x29, #-32]
+        mov x11, #1
+        add x9, x10, x11
+        str x9, [x29, #-64]
+
+[qsort] <T_PAR_CALL>
+  QTAC: PAR arr; PAR t21; PAR high; t22 = CALL qsort, 3;
+  ARM:
+        ldr x0, [x29, #-8]
+        ldr x1, [x29, #-64]
+        ldr x2, [x29, #-16]
+        bl qsort
+        str x0, [x29, #-72]
+
+[qsort] <T_LABEL>
+  QTAC: LABEL l7;
+  ARM:
+    l7:
+
+[qsort] <T_RETURN>
+  QTAC: RETURN 0;
+  ARM:
+        mov x0, #0
+        b .L_qsort_exit
+
+[_start] <T_PAR_CALL>
+  QTAC: PAR a; PAR 0; PAR 9; t23 = CALL qsort, 3;
+  ARM:
+        adrp x0, a
+        add x0, x0, :lo12:a
+        mov x1, #0
+        mov x2, #9
+        bl qsort
+        str x0, [x29, #-8]
+

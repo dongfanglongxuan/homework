@@ -1,0 +1,77 @@
+QL trimmed grammar used by generated SLR(1) parser
+
+p00: S' -> Program    {syntax reduction; attributes propagate}
+p01: Program -> { TopList }    {syntax reduction; attributes propagate}
+p02: TopList -> TopList TopItem    {syntax reduction; attributes propagate}
+p03: TopList -> epsilon    {syntax reduction; attributes propagate}
+p04: TopItem -> Decl    {syntax reduction; attributes propagate}
+p05: TopItem -> Func    {syntax reduction; attributes propagate}
+p06: TopItem -> Stmt    {syntax reduction; attributes propagate}
+p07: Decl -> TYPE ID ArrayDecl ;    {install_symbol; emit global ik d when scope is global}
+p08: ArrayDecl -> [ NUM ]    {syntax reduction; attributes propagate}
+p09: ArrayDecl -> epsilon    {syntax reduction; attributes propagate}
+p10: Func -> TYPE ID ( ParamSeq ) Block    {enter_function; bind params; emit LABEL; close scope}
+p11: ParamSeq -> Param ParamSeq    {syntax reduction; attributes propagate}
+p12: ParamSeq -> epsilon    {syntax reduction; attributes propagate}
+p13: Param -> TYPE ID ParamArray ;    {append formal parameter to current function signature}
+p14: ParamArray -> [ ]    {syntax reduction; attributes propagate}
+p15: ParamArray -> epsilon    {syntax reduction; attributes propagate}
+p16: Block -> { BlockList }    {syntax reduction; attributes propagate}
+p17: BlockList -> BlockList BlockItem    {syntax reduction; attributes propagate}
+p18: BlockList -> epsilon    {syntax reduction; attributes propagate}
+p19: BlockItem -> Decl    {syntax reduction; attributes propagate}
+p20: BlockItem -> Stmt    {syntax reduction; attributes propagate}
+p21: Stmt -> Matched    {syntax reduction; attributes propagate}
+p22: Stmt -> Unmatched    {syntax reduction; attributes propagate}
+p23: Matched -> ;    {syntax reduction; attributes propagate}
+p24: Matched -> Expr ;    {evaluate expression and keep side effects}
+p25: Matched -> while ( Expr ) Matched    {emit loop begin/body/end labels, IF and back GOTO}
+p26: Matched -> return Expr ;    {emit RETURN place(Expr)}
+p27: Matched -> Block    {syntax reduction; attributes propagate}
+p28: Matched -> if ( Expr ) Matched else Matched    {emit conditional labels and IF/GOTO control-flow}
+p29: Unmatched -> if ( Expr ) Stmt    {emit dangling-else-safe conditional control-flow}
+p30: Unmatched -> if ( Expr ) Matched else Unmatched    {emit dangling-else-safe conditional control-flow}
+p31: Unmatched -> while ( Expr ) Unmatched    {emit loop begin/body/end labels, IF and back GOTO}
+p32: Expr -> Assign    {syntax reduction; attributes propagate}
+p33: Assign -> Or AssignTail    {syntax reduction; attributes propagate}
+p34: AssignTail -> = Assign    {emit assignment to variable or M[address]}
+p35: AssignTail -> += Assign    {emit assignment to variable or M[address]}
+p36: AssignTail -> epsilon    {emit assignment to variable or M[address]}
+p37: Or -> Or || And    {emit temp = left op right or short-circuit/control condition}
+p38: Or -> And    {emit temp = left op right or short-circuit/control condition}
+p39: And -> And && Eq    {emit temp = left op right or short-circuit/control condition}
+p40: And -> Eq    {emit temp = left op right or short-circuit/control condition}
+p41: Eq -> Eq == Rel    {emit temp = left op right or short-circuit/control condition}
+p42: Eq -> Eq != Rel    {emit temp = left op right or short-circuit/control condition}
+p43: Eq -> Rel    {emit temp = left op right or short-circuit/control condition}
+p44: Rel -> Rel < Add    {emit temp = left op right or short-circuit/control condition}
+p45: Rel -> Rel <= Add    {emit temp = left op right or short-circuit/control condition}
+p46: Rel -> Rel > Add    {emit temp = left op right or short-circuit/control condition}
+p47: Rel -> Rel >= Add    {emit temp = left op right or short-circuit/control condition}
+p48: Rel -> Add    {emit temp = left op right or short-circuit/control condition}
+p49: Add -> Add + Mul    {emit temp = left op right or short-circuit/control condition}
+p50: Add -> Add - Mul    {emit temp = left op right or short-circuit/control condition}
+p51: Add -> Mul    {emit temp = left op right or short-circuit/control condition}
+p52: Mul -> Mul * Unary    {emit temp = left op right or short-circuit/control condition}
+p53: Mul -> Mul / Unary    {emit temp = left op right or short-circuit/control condition}
+p54: Mul -> Unary    {emit temp = left op right or short-circuit/control condition}
+p55: Unary -> ! Unary    {emit unary arithmetic/logical action}
+p56: Unary -> - Unary    {emit unary arithmetic/logical action}
+p57: Unary -> Postfix    {emit unary arithmetic/logical action}
+p58: Postfix -> Primary PostfixTail    {syntax reduction; attributes propagate}
+p59: PostfixTail -> [ Expr ] PostfixTail    {emit array address/load or array-to-pointer decay}
+p60: PostfixTail -> [ ] PostfixTail    {emit array address/load or array-to-pointer decay}
+p61: PostfixTail -> epsilon    {emit array address/load or array-to-pointer decay}
+p62: Primary -> NUM    {syntax reduction; attributes propagate}
+p63: Primary -> ID PrimaryTail    {syntax reduction; attributes propagate}
+p64: Primary -> ( Expr )    {syntax reduction; attributes propagate}
+p65: PrimaryTail -> ( ArgSeq )    {emit PAR* and CALL for function invocation}
+p66: PrimaryTail -> epsilon    {emit PAR* and CALL for function invocation}
+p67: ArgSeq -> ArgList    {syntax reduction; attributes propagate}
+p68: ArgSeq -> epsilon    {syntax reduction; attributes propagate}
+p69: ArgList -> Expr , ArgList    {syntax reduction; attributes propagate}
+p70: ArgList -> Expr ,    {syntax reduction; attributes propagate}
+p71: ArgList -> Expr    {syntax reduction; attributes propagate}
+
+states: 123
+conflicts: 0

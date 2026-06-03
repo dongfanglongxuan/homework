@@ -13,6 +13,11 @@ Run results:
   ./outputs/qsort      -> exit code 0
   ./outputs/qsort_opt  -> exit code 0
 
+Strict completion artifacts generated on 2026-06-03:
+  SLR(1): slr_grammar.txt, slr_item_sets.txt, slr_action_goto.csv, slr_parse_trace.txt
+  SDT: sdt_actions.md, sdt_trace.txt
+  Q2ARM: q2arm_templates.md, q2arm_trace.txt, q2arm_opt_trace.txt
+
 Verification method:
   The original QL qsort material has no input/output statement. The ARM64 _start
   harness initializes global a[10] to 9,3,7,1,8,2,6,5,4,0 before executing the

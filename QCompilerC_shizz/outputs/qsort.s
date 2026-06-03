@@ -13,34 +13,22 @@ swap:
     str x2, [x29, #-24]
     ldr x10, [x29, #-8]
     ldr x11, [x29, #-16]
-    add x9, x10, x11, lsl #3
-    str x9, [x29, #-32]
-    ldr x10, [x29, #-32]
-    ldr x9, [x10]
+    ldr x9, [x10, x11, lsl #3]
     str x9, [x29, #-40]
     ldr x9, [x29, #-40]
     str x9, [x29, #-80]
     ldr x10, [x29, #-8]
     ldr x11, [x29, #-24]
-    add x9, x10, x11, lsl #3
-    str x9, [x29, #-48]
-    ldr x10, [x29, #-48]
-    ldr x9, [x10]
+    ldr x9, [x10, x11, lsl #3]
     str x9, [x29, #-56]
     ldr x10, [x29, #-8]
     ldr x11, [x29, #-16]
-    add x9, x10, x11, lsl #3
-    str x9, [x29, #-64]
-    ldr x10, [x29, #-64]
     ldr x9, [x29, #-56]
-    str x9, [x10]
+    str x9, [x10, x11, lsl #3]
     ldr x10, [x29, #-8]
     ldr x11, [x29, #-24]
-    add x9, x10, x11, lsl #3
-    str x9, [x29, #-72]
-    ldr x10, [x29, #-72]
     ldr x9, [x29, #-80]
-    str x9, [x10]
+    str x9, [x10, x11, lsl #3]
     mov x0, #0
     b .L_swap_exit
 .L_swap_exit:
@@ -57,10 +45,7 @@ partition:
     str x2, [x29, #-16]
     ldr x10, [x29, #-8]
     ldr x11, [x29, #-16]
-    add x9, x10, x11, lsl #3
-    str x9, [x29, #-120]
-    ldr x10, [x29, #-120]
-    ldr x9, [x10]
+    ldr x9, [x10, x11, lsl #3]
     str x9, [x29, #-128]
     ldr x9, [x29, #-128]
     str x9, [x29, #-48]
@@ -91,10 +76,7 @@ l0:
 l1:
     ldr x10, [x29, #-8]
     ldr x11, [x29, #-32]
-    add x9, x10, x11, lsl #3
-    str x9, [x29, #-64]
-    ldr x10, [x29, #-64]
-    ldr x9, [x10]
+    ldr x9, [x10, x11, lsl #3]
     str x9, [x29, #-72]
     ldr x9, [x29, #-72]
     ldr x10, [x29, #-48]

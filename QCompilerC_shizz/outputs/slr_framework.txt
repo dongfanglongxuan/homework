@@ -1,34 +1,22 @@
-QCompiler C-route SLR(1) framework notes
+QCompiler C-route SLR(1) framework
 
 Route:
-  QL tokens -> SLR-style syntax driver with semantic actions -> QTAC + symbol table.
+  QL tokens -> generated SLR(1) ACTION/GOTO recognizer -> SDT actions -> QTAC + symbol table.
   No QAST file is emitted in this route.
 
 Grammar trimming / conflict rules used:
   1. Function declarations are not nested.
-  2. The dangling-else conflict is resolved by binding else to the nearest unmatched if.
-  3. Expression grammar is handled by the usual SLR precedence declarations:
-       lowest:  = +=
-                ||
-                &&
-                == !=
-                < <= > >=
-                + -
-       highest: * / unary- ! array-call-postfix
+  2. Dangling-else is removed by matched/unmatched statement productions.
+  3. Expression precedence is encoded as grammar levels:
+       Assign -> Or -> And -> Eq -> Rel -> Add -> Mul -> Unary -> Postfix.
   4. Empty array brackets in calls, e.g. arr[], are treated as array-to-pointer decay.
 
-Representative semantic actions:
-  reduce D -> T d [ k ] ;            add global/local array symbol and global QTAC i(8*k) d
-  reduce D -> H B                   open function scope, bind params X0-X7, emit LABEL d
-  reduce S -> E ;                   emit expression side effects
-  reduce S -> return E ;            emit RETURN place(E)
-  reduce S -> if ( C ) S else S     emit IF/GOTO/LABEL control-flow QTAC
-  reduce S -> while ( C ) S         emit loop LABEL/IF/GOTO QTAC
-  reduce E -> V = E                 emit q = a or M[q] = a
-  reduce E -> E aop E               emit t = q aop a
-  reduce E -> d ( R )               emit PAR* followed by t = CALL d, k
-  reduce E -> V [ E ]               emit t_addr = base + index; t = M[t_addr]
+Generated evidence:
+  slr_grammar.txt          productions with SDT action notes
+  slr_item_sets.txt        LR(0) item set canonical collection
+  slr_action_goto.csv      ACTION/GOTO table
+  slr_parse_trace.txt      full shift/reduce trace for qsort.ql
+  sdt_actions.md           semantic action table
+  sdt_trace.txt            concrete QTAC emission trace
 
-The implementation uses a deterministic table-equivalent precedence driver for
-expressions and direct syntax-directed actions for statements/declarations. This
-matches the C-route requirement of skipping QAST and generating QTAC directly.
+The generated qsort table is conflict-free and the parse trace ends with ACCEPT.

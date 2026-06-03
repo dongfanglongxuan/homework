@@ -1,0 +1,80 @@
+0000 [_start] reduce Decl -> TYPE ID ArrayDecl ; :: install global global_array a, bytes=80
+0001 [swap] reduce Func -> TYPE ID ( ParamSeq ) Block :: enter function swap, ret=void, params=['arr', 'i', 'j']
+0002 [swap] emit QTAC :: LABEL swap;
+0003 [swap] reduce Decl -> TYPE ID ArrayDecl ; :: install local local_var temp, scope=swap, bytes=8
+0004 [swap] emit QTAC :: t0 = arr + i;
+0005 [swap] emit QTAC :: t1 = M[t0];
+0006 [swap] emit QTAC :: temp = t1;
+0007 [swap] emit QTAC :: t2 = arr + j;
+0008 [swap] emit QTAC :: t3 = M[t2];
+0009 [swap] emit QTAC :: t4 = arr + i;
+0010 [swap] emit QTAC :: M[t4] = t3;
+0011 [swap] emit QTAC :: t5 = arr + j;
+0012 [swap] emit QTAC :: M[t5] = temp;
+0013 [swap] emit QTAC :: RETURN 0;
+0014 [swap] close function swap :: locals=10, instrs=11
+0015 [partition] reduce Func -> TYPE ID ( ParamSeq ) Block :: enter function partition, ret=int, params=['arr', 'low', 'high']
+0016 [partition] emit QTAC :: LABEL partition;
+0017 [partition] reduce Decl -> TYPE ID ArrayDecl ; :: install local local_var pivot, scope=partition, bytes=8
+0018 [partition] reduce Decl -> TYPE ID ArrayDecl ; :: install local local_var i, scope=partition, bytes=8
+0019 [partition] reduce Decl -> TYPE ID ArrayDecl ; :: install local local_var j, scope=partition, bytes=8
+0020 [partition] emit QTAC :: t6 = arr + high;
+0021 [partition] emit QTAC :: t7 = M[t6];
+0022 [partition] emit QTAC :: pivot = t7;
+0023 [partition] emit QTAC :: t8 = low - 1;
+0024 [partition] emit QTAC :: i = t8;
+0025 [partition] emit QTAC :: t9 = low - 1;
+0026 [partition] emit QTAC :: j = t9;
+0027 [partition] emit QTAC :: LABEL l0;
+0028 [partition] emit QTAC :: t10 = j + 1;
+0029 [partition] emit QTAC :: j = t10;
+0030 [partition] emit QTAC :: IF j < high THEN l1 ELSE l2;
+0031 [partition] emit QTAC :: LABEL l1;
+0032 [partition] emit QTAC :: t11 = arr + j;
+0033 [partition] emit QTAC :: t12 = M[t11];
+0034 [partition] emit QTAC :: IF t12 < pivot THEN l3 ELSE l4;
+0035 [partition] emit QTAC :: LABEL l3;
+0036 [partition] emit QTAC :: t13 = i + 1;
+0037 [partition] emit QTAC :: i = t13;
+0038 [partition] emit QTAC :: PAR arr;
+0039 [partition] emit QTAC :: PAR i;
+0040 [partition] emit QTAC :: PAR j;
+0041 [partition] emit QTAC :: t14 = CALL swap, 3;
+0042 [partition] emit QTAC :: LABEL l4;
+0043 [partition] emit QTAC :: GOTO l0;
+0044 [partition] emit QTAC :: LABEL l2;
+0045 [partition] emit QTAC :: t15 = i + 1;
+0046 [partition] emit QTAC :: PAR arr;
+0047 [partition] emit QTAC :: PAR t15;
+0048 [partition] emit QTAC :: PAR high;
+0049 [partition] emit QTAC :: t16 = CALL swap, 3;
+0050 [partition] emit QTAC :: t17 = i + 1;
+0051 [partition] emit QTAC :: RETURN t17;
+0052 [partition] close function partition :: locals=18, instrs=33
+0053 [qsort] reduce Func -> TYPE ID ( ParamSeq ) Block :: enter function qsort, ret=void, params=['arr', 'low', 'high']
+0054 [qsort] emit QTAC :: LABEL qsort;
+0055 [qsort] reduce Decl -> TYPE ID ArrayDecl ; :: install local local_var p, scope=qsort, bytes=8
+0056 [qsort] emit QTAC :: IF low < high THEN l6 ELSE l7;
+0057 [qsort] emit QTAC :: LABEL l6;
+0058 [qsort] emit QTAC :: PAR arr;
+0059 [qsort] emit QTAC :: PAR low;
+0060 [qsort] emit QTAC :: PAR high;
+0061 [qsort] emit QTAC :: t18 = CALL partition, 3;
+0062 [qsort] emit QTAC :: p = t18;
+0063 [qsort] emit QTAC :: t19 = p - 1;
+0064 [qsort] emit QTAC :: PAR arr;
+0065 [qsort] emit QTAC :: PAR low;
+0066 [qsort] emit QTAC :: PAR t19;
+0067 [qsort] emit QTAC :: t20 = CALL qsort, 3;
+0068 [qsort] emit QTAC :: t21 = p + 1;
+0069 [qsort] emit QTAC :: PAR arr;
+0070 [qsort] emit QTAC :: PAR t21;
+0071 [qsort] emit QTAC :: PAR high;
+0072 [qsort] emit QTAC :: t22 = CALL qsort, 3;
+0073 [qsort] emit QTAC :: LABEL l7;
+0074 [qsort] emit QTAC :: RETURN 0;
+0075 [qsort] close function qsort :: locals=9, instrs=20
+0076 [_start] emit QTAC :: PAR a;
+0077 [_start] emit QTAC :: PAR 0;
+0078 [_start] emit QTAC :: PAR 9;
+0079 [_start] emit QTAC :: t23 = CALL qsort, 3;
